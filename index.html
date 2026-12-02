@@ -742,6 +742,11 @@ function ponerPreset(fn, nom, intens) { const vacia = !S.draft.bloques.some(b =>
   if (vacia) equilibrarCalor(S.draft.bloques, intens);
   if (vacia) { ajustarDuracion(S.draft.bloques); recalcular(); }
   toast(vacia ? `Clase armada con el ${nom}` : `El ${nom} reemplazó al circuito`); }
+// EMOM (cada minuto): 3 ejercicios que rotan cada minuto (tren sup., core, tren inf.); al empezar el minuto hacen las repeticiones y descansan lo que sobra
+const EMOM_REPS = { sup: 10, core: 15, inf: 12 };
+function bloquesEmom() { const uso = usoReciente(), N = d10Gente(), ok = e => !e.iso && !/^(plancha|plancha_lateral|hollow|superman|lsit|tuck_sit|iso_|dragon|barquito$)/.test(e.id) && (e.m || []).every(m => cantMat(m) >= N), fresco = L => [...L.filter(e => !(e.id in uso)).sort(() => Math.random() - .5), ...L.filter(e => e.id in uso).sort(() => Math.random() - .5)][0];
+  const items = D10G.map(([g, b, gr]) => { const e = fresco(candidatos(b, new Set(), g === 'core' ? null : g).filter(ok)); return e && { id: e.id, b, f: g === 'core' ? null : g, gr, reps: EMOM_REPS[g] }; }).filter(Boolean);
+  return [{ b: 'fis', t: '⏰ EMOM', k: 'emom', g: 'emom', cfg: { w: 60, vueltas: 4 }, items }]; }
 // circuito isométrico con materiales: 6 ejercicios sostenidos (4 físico + 2 core), priorizando los que usan material y alcanzan para todos
 function bloquesIso() { const N = d10Gente(), uso = usoReciente(), ok = e => (e.m || []).every(m => cantMat(m) >= N), mez = a => a.sort(() => Math.random() - .5);
   const orden = L => [...mez(L.filter(e => (e.m || []).length && ok(e) && !(e.id in uso))), ...mez(L.filter(e => (e.m || []).length && ok(e) && e.id in uso)), ...mez(L.filter(e => !(e.m || []).length && !(e.id in uso))), ...mez(L.filter(e => !(e.m || []).length && e.id in uso))];
@@ -751,7 +756,7 @@ function bloquesIso() { const N = d10Gente(), uso = usoReciente(), ok = e => (e.
   return [{ b: 'fis', t: '🧱 Isométrico con materiales', k: 'circ', g: 'iso', cfg: { w: 40, r: 20, vueltas: 2 }, items: it }]; }
 // subtítulos de grupo muscular dentro del bloque 3 x 4 (no son bloques)
 const grpDe = it => !it ? '' : it.gr ? it.gr : it.b === 'core' ? 'Core' : it.f === 'inf' ? 'Tren inferior' : it.f === 'sup' ? 'Tren superior' : '';
-const subGrp = (bl, ii) => { if (bl.g !== 'grp' && bl.g !== 'esc10') return ''; const g = grpDe(bl.items[ii]); return g && g !== grpDe(bl.items[ii - 1]) ? `<div style="font:700 12px system-ui;color:#f4c430;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px">${g}</div>` : ''; };
+const subGrp = (bl, ii) => { if (bl.g !== 'grp' && bl.g !== 'esc10' && bl.g !== 'emom') return ''; const g = grpDe(bl.items[ii]); return g && g !== grpDe(bl.items[ii - 1]) ? `<div style="font:700 12px system-ui;color:#f4c430;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px">${g}</div>` : ''; };
 // materiales que usan los ejercicios de los bloques de circuito (físico y core)
 function matsCircuito(d) { const out = []; (d.bloques || []).filter(b => (b.b === 'fis' || b.b === 'core') && b.k !== 'pausa').forEach(b => b.items.forEach(it => { const e = exById(it.id); (e?.m || []).forEach(m => { if (!out.includes(m)) out.push(m); }); (e?.est || []).forEach(x => (x.m || []).forEach(m => { if (!out.includes(m)) out.push(m); })); })); if (out.some(m => ELEM.includes(m)) && !out.includes('guantes')) out.push('guantes'); return out; }
 // 1 a 10: 3 estaciones (tren superior, core, piernas), cada una con un ejercicio de bolsa + uno físico, de 1 a 10 repeticiones
@@ -873,6 +878,7 @@ function durBloque(bl) { if (bl.k !== 'pausa' && bl.k !== 'circuito' && !bl.item
   const W = it => wIt(bl, it), sw = bl.items.reduce((a, it) => a + W(it), 0);
   if (bl.k === 'cont') return sw + (n - 1) * (c.r || 0);
   if (bl.k === 'pausa') return c.each;
+  if (bl.k === 'emom') return (c.vueltas || 1) * n * (c.w || 60);
   if (bl.k === 'esc10') return (c.vueltas || 1) * 3 * 200 + ((c.vueltas || 1) - 1) * (c.rv ?? 60);
   if (bl.k === 'circuito') { if (bl.parejas?.length) return (c.rondas || 1) * Math.max(...bl.parejas.map(p => p.length)) * c.w; const n = 2 * (c.rondas || 1); return n * c.w + (n - 1) * c.r; }
   if (bl.k === 'rounds') return bl.items.reduce((a, it) => a + (it.rounds || 1) * (W(it) + c.r), 0);
@@ -1013,7 +1019,7 @@ function cambiar(bi, ii) {
   let ub = null; if (bl.k === 'circ') { ub = {}; bl.items.forEach((o, j) => { if (j !== ii) (exById(o.id)?.m || []).forEach(m => ub[m] = (ub[m] || 0) + 1); }); }
   let x = elegir(ib, ex?.p, excl, uso, ifk, ub);
     if (!x) { toast('No hay otro ejercicio disponible para cambiar.'); return; }
-  bl.items[ii] = { ...x, b: ib, f: ifk, rounds: it.rounds };
+  bl.items[ii] = { ...x, b: ib, f: ifk, rounds: it.rounds, ...(it.reps ? { reps: it.reps } : {}), ...(it.gr ? { gr: it.gr } : {}) };
   saveDraftLocal(); render();
 }
 const titulo = bl => (bl.t === 'Bolsa / foco / paos' ? 'Bolsa | Foco & Paos' : bl.t === '🏆 Competidores' ? '🏆 Competencia' : bl.t) || BLOQ[bl.b] || '';
@@ -1021,6 +1027,7 @@ function cfgEdit(bl, bi) {
   const c = bl.cfg;
   const stp = (k, txt, lab) => `<div class="stp"><small>${lab}</small><div><button data-step="${bi},${k},-1" aria-label="Menos">−</button><span>${txt}</span><button data-step="${bi},${k},1" aria-label="Más">+</button></div></div>`;
   if (bl.k === 'pausa') return `<div class="cfgbar">${stp('each', fmtC(c.each), 'Duración')}</div>`;
+  if (bl.k === 'emom') return `<div class="cfgbar">${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}</div><div class="note" style="text-align:center">Al empezar cada minuto hacen las repeticiones y descansan lo que sobra del minuto. ${bl.items.length * (c.vueltas || 1)} minutos en total.</div>`;
   if (bl.k === 'esc10') return `<div class="cfgbar">${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}${stp('rv', fmt0(c.rv ?? 60), 'Desc. vueltas')}</div><div class="note" style="text-align:center">En cada estación: bolsa x 1 + físico x 1, después x 2… hasta x 10. Cada alumno tiene su cronómetro y toca ✓ al terminar la vuelta.</div>`;
   if (bl.k === 'circuito') return `<div class="cfgbar">${stp('w', fmtC(c.w), 'Tiempo máx.')}${stp('r', fmt0(c.r), 'Cambio')}${stp('rondas', String(c.rondas || 1), 'Rondas')}</div><div class="note" style="text-align:center">Uno hace el circuito y el compañero lo asiste; después cambian.</div><div class="row" style="justify-content:center;align-items:center;gap:8px;margin:6px 0"><button class="btn sm" data-par="${bi}">👥 ${bl.parejas?.length ? 'Cambiar parejas' : 'Armar parejas'}</button></div>`;
   const pa = '', cb = `<div class="cfgbar${bl.items.length > 1 ? ' ind' : ''}">`;
@@ -1039,6 +1046,7 @@ function pasoCfg(bi, k, dir) {
 }
 function cfgTxt(bl) {
   const c = bl.cfg;
+  if (bl.k === 'emom') return `Cada minuto: las repeticiones y descanso lo que sobra · ${c.vueltas || 1} vueltas`;
   if (bl.k === 'esc10') return `Escalera de 1 a 10 · 3 estaciones (bolsa + físico) · ${c.vueltas || 1} vuelta${(c.vueltas || 1) > 1 ? 's' : ''} · cronómetro por alumno`;
   if (bl.k === 'circuito') return `En parejas · ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'} · hasta ${fmt(c.w)} cada uno · ${fmt(c.r)} para cambiar`;
   if (bl.k === 'pausa') return bl.f === 'prep' ? `${fmt(c.each)} para prepararse` : `${fmt(c.each)} para ponerse vendas y guantes`;
@@ -1047,7 +1055,7 @@ function cfgTxt(bl) {
   return `${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · ${c.vueltas} vueltas`;
 }
 const wIt = (bl, it) => it.w ?? (bl.k === 'cont' || (bl.cfg.each && !bl.cfg.w) ? bl.cfg.each : bl.cfg.w);
-function dosis(bl, it) { const c = bl.cfg; if (bl.k === 'esc10') return '1 → 10'; if (bl.k === 'circuito') return `${c.rondas || 1} × ${fmtC(c.w)} c/u`; if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) { const r = it.rounds || 1; return `${r} × ${fmtC(wIt(bl, it))}`; } if (c.each) return fmtC(wIt(bl, it)); return `${fmtC(wIt(bl, it))} × ${c.vueltas}`; }
+function dosis(bl, it) { const c = bl.cfg; if (bl.k === 'emom') return `x ${it.reps || 10} c/minuto`; if (bl.k === 'esc10') return '1 → 10'; if (bl.k === 'circuito') return `${c.rondas || 1} × ${fmtC(c.w)} c/u`; if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) { const r = it.rounds || 1; return `${r} × ${fmtC(wIt(bl, it))}`; } if (c.each) return fmtC(wIt(bl, it)); return `${fmtC(wIt(bl, it))} × ${c.vueltas}`; }
 
 /* ================= RENDER ================= */
 const videoUrl = e => e.v || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(e.n.replace(/^[^:]+:\s*/, m => /paos|foco|bolsa|soga|escalera|conos|aros|aro/i.test(m) ? m.replace(':', '') : '') + ' ejercicio');
@@ -1202,6 +1210,7 @@ function vClase() {
         + R(`<button class="btn sm" id="b-add10" ${ya10 ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">⏱ 10 x 10${ya10 ? ' ✓' : ''}</button>`, '10" trabajo / 10" descanso; 2 ejercicios por grupo; 30" entre grupos.')
         + cs.map(e => { const y = d.bloques.some(b => b.k === 'circuito' && b.items[0]?.id === e.id); return R(`<button class="btn sm" data-addcirc="${e.id}" ${y ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🌴 ${esc(e.n)}${y ? ' ✓' : ''}</button>`, e.id === 'circuito_selvatico' ? 'Estaciones por parejas, con tiempo de cada pareja.' : esc((e.d || '').split('.')[0])); }).join('')
         + (new Date() < new Date(2026, 10, 25) ? R(`<button class="btn sm" id="b-cl24" style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2;border-color:#f4a261">📋 Clase martes 24</button>`, 'La clase completa que armaste para mañana (1 a 10, técnica con rodillas, 6 guanteos, 2 paos).') : '')
+        + R(`<button class="btn sm" id="b-addemom" ${d.bloques.some(b => b.g === 'emom') ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">⏰ EMOM${d.bloques.some(b => b.g === 'emom') ? ' ✓' : ''}</button>`, 'Cada minuto: 3 ejercicios que rotan (tren sup., core, tren inf.), 4 vueltas. Descansan lo que sobra del minuto.')
         + R(`<button class="btn sm" id="b-add1a10" ${d.bloques.some(b => b.g === 'esc10') ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🔟 1 a 10${d.bloques.some(b => b.g === 'esc10') ? ' ✓' : ''}</button>`, 'Bolsa + físico de 1 a 10, en 3 estaciones (tren sup., core, piernas). Con guantes.')
         + R(`<button class="btn sm" id="b-addiso" ${d.bloques.some(b => b.g === 'iso') ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🧱 Isométrico${d.bloques.some(b => b.g === 'iso') ? ' ✓' : ''}</button>`, '6 ejercicios sostenidos con materiales: 40" / 20", 2 vueltas.')
         + R(`<button class="btn sm" id="b-addpel" ${ya ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🏆 Competencia${ya ? ' ✓' : ''}</button>`, 'Situaciones de pelea. Se suma a la clase.'); })()}</div></div>`; }
@@ -1218,7 +1227,7 @@ function vClase() {
     h += `<div class="blk dndb" data-bi="${bi}"><div class="blkh"><h3 style="display:flex;align-items:center;gap:6px">${d.bloques.length > 1 ? '<span class="hdl hdlb" title="Arrastrá para mover el bloque" aria-label="Mover bloque">⋮⋮</span>' : ''}<span class="bt">${titulo(bl)}</span><button class="renb" data-ren="${bi}" title="Cambiar nombre" aria-label="Cambiar nombre">✏️</button></h3><div style="display:flex;align-items:center;gap:8px"><small>${bl.min} min</small><button class="btn sm delb" data-delb="${bi}" title="Quitar bloque">✕ Quitar</button></div></div>${cfgEdit(bl, bi)}${bl.f === 'd10' ? `<div class="row" style="justify-content:center;align-items:center;gap:8px;margin:2px 0 6px"><span class="note" style="padding:0">${bl.cfg.vueltas === 1 ? `Un ejercicio distinto por round` : `${bl.items.length} ejercicios alternados`}</span><button class="btn sm" data-d10="${bi}">🎲 ${bl.cfg.vueltas === 1 ? 'Pasar a 2 alternados' : 'Uno distinto por round'}</button></div>` : ''}`;
     if (!bl.items.length && bl.k !== 'pausa' && !d.manual) h += `<div class="note">Sin ejercicios disponibles con los materiales activos.</div>`;
     bl.items.forEach((it, ii) => { const e = exById(it.id); if (!e) return; h += subGrp(bl, ii);
-      h += `<div class="dnd" data-bi="${bi}" data-ii="${ii}">${bl.items.length > 1 ? '<span class="hdl" title="Arrastrá para cambiar el orden" aria-label="Mover">⋮⋮</span>' : ''}` + exRow(e, `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-sw="${bi},${ii}" title="Cambiar">↻</button>${!['circuito', 'esc10'].includes(bl.k) ? `<button class="btn sm" data-dup="${bi},${ii}" title="Repetir este ejercicio">🔁</button>` : ''}<button class="btn sm" data-rm="${bi},${ii}" title="Quitar de la clase">✕</button></div>`, `${bl.k === 'rounds' ? `<span class="dstep" title="Cantidad de rounds"><button data-rd="${bi},${ii},-1" aria-label="Menos rounds">−</button><span>${it.rounds || 1} round${(it.rounds || 1) > 1 ? 's' : ''}</span><button data-rd="${bi},${ii},1" aria-label="Más rounds">+</button></span>` : ['circuito', 'esc10'].includes(bl.k) ? `<span class="chip" style="background:#3a1517;color:#ffb3b5">${dosis(bl, it)}</span>` : ''}${!['circuito', 'esc10'].includes(bl.k) ? `<span class="dstep${it.w != null ? ' mod' : ''}" title="Tiempo de trabajo de este ejercicio"><button data-iw="${bi},${ii},-1" aria-label="Menos tiempo">−</button><span>${bl.k === 'rounds' ? fmtC(wIt(bl, it)) : dosis(bl, it)}</span><button data-iw="${bi},${ii},1" aria-label="Más tiempo">+</button></span>` : ''}${it.rep ? '<span class="chip rep">repetido reciente</span>' : ''}${afectados(e).length ? `<span class="chip rep">⚠ ${esc(afectados(e).join(', '))}</span>` : ''}`, d.carga) + '</div>'; });
+      h += `<div class="dnd" data-bi="${bi}" data-ii="${ii}">${bl.items.length > 1 ? '<span class="hdl" title="Arrastrá para cambiar el orden" aria-label="Mover">⋮⋮</span>' : ''}` + exRow(e, `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-sw="${bi},${ii}" title="Cambiar">↻</button>${!['circuito', 'esc10', 'emom'].includes(bl.k) ? `<button class="btn sm" data-dup="${bi},${ii}" title="Repetir este ejercicio">🔁</button>` : ''}<button class="btn sm" data-rm="${bi},${ii}" title="Quitar de la clase">✕</button></div>`, `${bl.k === 'rounds' ? `<span class="dstep" title="Cantidad de rounds"><button data-rd="${bi},${ii},-1" aria-label="Menos rounds">−</button><span>${it.rounds || 1} round${(it.rounds || 1) > 1 ? 's' : ''}</span><button data-rd="${bi},${ii},1" aria-label="Más rounds">+</button></span>` : bl.k === 'emom' ? `<span class="dstep" title="Repeticiones por minuto"><button data-rp="${bi},${ii},-1" aria-label="Menos repeticiones">−</button><span>x ${it.reps || 10}</span><button data-rp="${bi},${ii},1" aria-label="Más repeticiones">+</button></span>` : ['circuito', 'esc10'].includes(bl.k) ? `<span class="chip" style="background:#3a1517;color:#ffb3b5">${dosis(bl, it)}</span>` : ''}${!['circuito', 'esc10', 'emom'].includes(bl.k) ? `<span class="dstep${it.w != null ? ' mod' : ''}" title="Tiempo de trabajo de este ejercicio"><button data-iw="${bi},${ii},-1" aria-label="Menos tiempo">−</button><span>${bl.k === 'rounds' ? fmtC(wIt(bl, it)) : dosis(bl, it)}</span><button data-iw="${bi},${ii},1" aria-label="Más tiempo">+</button></span>` : ''}${it.rep ? '<span class="chip rep">repetido reciente</span>' : ''}${afectados(e).length ? `<span class="chip rep">⚠ ${esc(afectados(e).join(', '))}</span>` : ''}`, d.carga) + '</div>'; });
     if (bl.k === 'circuito' && bl.parejas?.length) { const T = d.tiempos || {}, best = Math.min(...Object.values(T).flat().filter(x => x != null)), tt = a => (T[a] || []).filter(x => x != null);
       h += `<div class="parl">${bl.parejas.map((p, k) => `<div class="parr"><b class="parn">Pareja ${k + 1}</b><span>${p.map(a => `${esc(a)}${tt(a).length ? ` <small class="${tt(a).includes(best) ? 'best' : ''}">${tt(a).includes(best) ? '🥇 ' : ''}${tt(a).map(mmssC).join(' / ')}</small>` : ''}`).join(' <span class="mut">–</span> ')}</span></div>`).join('')}</div>`; }
     if (bl.k !== 'pausa' && bl.k !== 'circuito') h += `<button class="btn sm" data-add="${bi}" style="margin-top:6px">+ Agregar ejercicio</button>`;
@@ -1257,8 +1266,9 @@ function textoClase(d) {
     if (bl.k === 'pausa') { L.push(''); return; }
     if (bl.k === 'circ') L.push(`_⏲️ ${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · 🔁 ${c.vueltas} vueltas_`);
     if (bl.k === 'circuito') { L.push(`_👥 En parejas · 🔁 ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'}_`); (exById(bl.items[0]?.id)?.est || []).forEach((x, j) => L.push(`${j + 1}. ${x.n}${x.x ? ' *(' + x.x + ')*' : ''}`)); return; }
+    if (bl.k === 'emom') L.push(`_⏰ Cada minuto: repeticiones y descanso lo que sobra · 🔁 ${c.vueltas || 1} vueltas_`);
     if (bl.k === 'rounds') L.push(`_🔔 Rounds de ${fmt(c.w)} / ${fmt(c.r)} descanso_`);
-    bl.items.forEach(it => { const e = exById(it.id); L.push(`▪️ ${e?.n || it.n || it.id}${pesoSug(e, d.carga, 1) ? ` (🏋️ ${pesoSug(e, d.carga, 1)})` : ''}${bl.k === 'cont' && c.each ? ' – ' + fmt(c.each) : bl.k === 'rounds' && (it.rounds || 1) > 1 ? ` (${it.rounds} rounds)` : ''}`); });
+    bl.items.forEach(it => { const e = exById(it.id); L.push(`▪️ ${e?.n || it.n || it.id}${pesoSug(e, d.carga, 1) ? ` (🏋️ ${pesoSug(e, d.carga, 1)})` : ''}${bl.k === 'cont' && c.each ? ' – ' + fmt(c.each) : bl.k === 'rounds' && (it.rounds || 1) > 1 ? ` (${it.rounds} rounds)` : bl.k === 'emom' ? ` – x${it.reps || 10}` : ''}`); });
     L.push(''); });
   if (Array.isArray(d.presentes) && d.presentes.length) { L.push(`🥋 *Vinieron:* ${d.presentes.join(', ')}`); L.push(''); }
   L.push('💪 ¡Buen entrenamiento! 🔥');
@@ -1705,6 +1715,8 @@ $('#main').addEventListener('click', e => {
   if (b.id === 'b-addpel' && S.draft) { const B = S.draft.bloques, ib = B.findIndex(x => x.f === 'elem'), pos = ib < 0 ? B.length : ib, rc = (B.find(x => x.k === 'rounds') || {}).cfg || { w: 180, r: 60 };
     B.splice(pos, 0, { b: 'pel', t: '🏆 Competencia', k: 'rounds', f: null, cfg: { ...rc }, items: [] }); recalcular(); agregarEj(pos); return; }
   if (b.id === 'b-addgrp' && S.draft) { ponerPreset(bloquesGrupos, '3 x 4', 'media'); return; }
+  if (b.id === 'b-addemom' && S.draft) { ponerPreset(bloquesEmom, 'EMOM', 'media'); return; }
+  if (b.dataset.rp && S.draft) { const [x, y, dd] = b.dataset.rp.split(',').map(Number), it = S.draft.bloques[x].items[y]; it.reps = Math.min(50, Math.max(1, (it.reps || 10) + dd)); saveDraftLocal(); render(); return; }
   if (b.id === 'b-addiso' && S.draft) { ponerPreset(bloquesIso, 'Isométrico', 'media'); return; }
   if (b.id === 'b-cl24') { const c = claseProfe24(); S.draft = { ...c, _plan: S.draft?._plan }; saveDraftLocal(); render(); toast('Cargada la clase del martes 24'); return; }
   if (b.id === 'b-add1a10' && S.draft) { ponerPreset(bloques1a10, '1 a 10', 'dura'); return; }
@@ -1780,6 +1792,7 @@ function timeline(d) {
       T.push({ f: 'work', s: R * mx * c.w, n: e.n, a: null, m: [], pares: bl.parejas, rondas: R, blk: B, sub: '' }); return; }
     if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1; for (let v = 1; v <= R; v++) for (let q = 1; q <= 2; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < 2) T.push({ f: 'rest', s: c.r, n: 'Cambio de pareja', blk: B, keep: 1 }); } return; }
     const items = bl.items.map(it => ({ it, e: exById(it.id) })).filter(x => x.e); if (!items.length) return;
+    if (k === 'emom') { const R = c.vueltas || 1, n = items.length; for (let v = 1; v <= R; v++) items.forEach(({ e, it }, ix) => T.push({ f: 'work', s: c.w || 60, n: `${it.reps || 10} ${e.n}`, a: e.a, m: e.m || [], blk: B, sub: `Minuto ${(v - 1) * n + ix + 1} de ${R * n}` })); return; }
     if (k === 'cont') items.forEach(({ e, it }, ix) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: fmt(c.each) }); if (c.r > 0 && ix < items.length - 1) T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); });
     else if (k === 'rounds') { const tot = items.reduce((a, x) => a + (x.it.rounds || 1), 0); let i = 0;
       items.forEach(({ e, it }) => { for (let r = 1; r <= (it.rounds || 1); r++) { i++; T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Round ${i} de ${tot}`, inter: e.id === 'bolsa_intercalada', combo: bl.f === 'guanteo' || /^Ataque y defensa/.test(e.n) ? null : /^Técnica: /.test(e.n) ? 'fijo:' + e.n.replace(/^Técnica: /, '').replace(/ \+ /g, ', ') : ((e.m || []).includes('foco') ? 'manos' : 'todo') }); T.push({ f: 'rest', s: c.r, n: 'Descanso', blk: B }); } }); }
