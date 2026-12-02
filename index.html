@@ -884,7 +884,7 @@ function durBloque(bl) { if (bl.k !== 'pausa' && bl.k !== 'circuito' && !bl.item
   if (bl.k === 'pausa') return c.each;
   if (bl.k === 'emom') return (c.vueltas || 1) * n * (c.w || 60);
   if (bl.k === 'esc10') return (c.vueltas || 1) * 3 * 200 + ((c.vueltas || 1) - 1) * (c.rv ?? 60);
-  if (bl.k === 'circuito') { if (bl.parejas?.length) return (c.rondas || 1) * Math.max(...bl.parejas.map(p => p.length)) * c.w; const n = 2 * (c.rondas || 1); return n * c.w + (n - 1) * c.r; }
+  if (bl.k === 'circuito') { const n = (c.rondas || 1) * (bl.parejas?.length ? Math.max(...bl.parejas.map(p => p.length)) : c.ind ? 1 : 2); return n * c.w + (n - 1) * c.r; }
   if (bl.k === 'rounds') return bl.items.reduce((a, it) => a + (it.rounds || 1) * (W(it) + c.r), 0);
   return c.vueltas * (sw + n * c.r) + (c.vueltas - 1) * (c.rv ?? PAUSA());
 }
@@ -907,9 +907,9 @@ function tiemposHtml(T) { if (!T || !Object.keys(T).length) return ''; const L =
 function elegirPersonas(bi, alListo) { const bl = S.draft.bloques[bi], d = S.draft, todos = (S.alumnos || []).filter(a => alEnGrupo(a) || (d.presentes || []).includes(a)), ya = (bl.parejas || []).flat();
   const sel = new Set(ya.length ? ya : (d.presentes?.length ? d.presentes : todos.filter(a => !esProfe(a))));
   const m = modal(`<h3 style="margin-top:0">👤 ¿Quiénes hacen ${esc(titulo(bl))}?</h3><div class="note" style="padding-top:0">Cada uno tiene su cronómetro y toca ✓ al terminar cada vuelta.</div><div id="ep-al" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${todos.map(a => `<label class="pill"><input type="checkbox" value="${esc(a)}" ${sel.has(a) ? 'checked' : ''}>${esc(a)}</label>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end"><button class="btn" id="ep-x">Cancelar</button><button class="btn pri" id="ep-ok">▶ Empezar</button></div>`);
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="ep-x">Cancelar</button><button class="btn pri" id="ep-ok">${alListo ? '▶ Empezar' : 'Listo'}</button></div>`);
   m.querySelector('#ep-x').onclick = () => m.remove();
-  m.querySelector('#ep-ok').onclick = () => { const L = [...m.querySelectorAll('#ep-al input:checked')].map(x => x.value); if (!L.length) { toast('Marcá al menos un alumno.'); return; } bl.parejas = L.map(a => [a]); m.remove(); saveDraftLocal(); render(); alListo(); }; }
+  m.querySelector('#ep-ok').onclick = () => { const L = [...m.querySelectorAll('#ep-al input:checked')].map(x => x.value); if (!L.length) { toast('Marcá al menos un alumno.'); return; } bl.parejas = L.map(a => [a]); m.remove(); saveDraftLocal(); render(); alListo?.(); }; }
 function editarParejas(bi, alListo) { const bl = S.draft.bloques[bi], d = S.draft;
   const todos = (S.alumnos || []).filter(a => alEnGrupo(a) || (d.presentes || []).includes(a)), sel = new Set(d.presentes?.length ? d.presentes : (bl.parejas || []).flat().length ? (bl.parejas || []).flat() : todos);
   let P = JSON.parse(JSON.stringify(bl.parejas || []));
@@ -1033,7 +1033,7 @@ function cfgEdit(bl, bi) {
   if (bl.k === 'pausa') return `<div class="cfgbar">${stp('each', fmtC(c.each), 'Duración')}</div>`;
   if (bl.k === 'emom') return `<div class="cfgbar">${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}</div><div class="note" style="text-align:center">Al empezar cada minuto hacen las repeticiones y descansan lo que sobra del minuto. ${bl.items.length * (c.vueltas || 1)} minutos en total.</div>`;
   if (bl.k === 'esc10') return `<div class="cfgbar">${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}${stp('rv', fmt0(c.rv ?? 60), 'Desc. vueltas')}</div><div class="note" style="text-align:center">En cada estación: ${bl.inv ? 'bolsa x 10 + físico x 10, después x 9… hasta x 1' : 'bolsa x 1 + físico x 1, después x 2… hasta x 10'}. Cada alumno tiene su cronómetro y toca ✓ al terminar la vuelta.</div>`;
-  if (bl.k === 'circuito') return `<div class="cfgbar">${stp('w', fmtC(c.w), 'Tiempo máx.')}${stp('r', fmt0(c.r), 'Cambio')}${stp('rondas', String(c.rondas || 1), 'Rondas')}</div><div class="note" style="text-align:center">Uno hace el circuito y el compañero lo asiste; después cambian.</div><div class="row" style="justify-content:center;align-items:center;gap:8px;margin:6px 0"><button class="btn sm" data-par="${bi}">👥 ${bl.parejas?.length ? 'Cambiar parejas' : 'Armar parejas'}</button></div>`;
+  if (bl.k === 'circuito') return `<div class="row" style="justify-content:center;gap:6px;margin:4px 0 6px"><button class="btn sm${c.ind ? '' : ' pri'}" data-cind="${bi},0">👥 En parejas</button><button class="btn sm${c.ind ? ' pri' : ''}" data-cind="${bi},1">👤 Individual</button></div><div class="cfgbar">${stp('w', fmtC(c.w), 'Tiempo máx.')}${stp('r', fmt0(c.r), c.ind ? 'Preparación' : 'Cambio')}${stp('rondas', String(c.rondas || 1), c.ind ? 'Vueltas' : 'Rondas')}</div><div class="note" style="text-align:center">${c.ind ? 'Cada uno hace el circuito solo, con su cronómetro.' : 'Uno hace el circuito y el compañero lo asiste; después cambian.'} Al tocar ✓ hay ${fmt(c.r)} de preparación antes del siguiente.</div><div class="row" style="justify-content:center;align-items:center;gap:8px;margin:6px 0"><button class="btn sm" data-par="${bi}">${c.ind ? `👤 ${bl.parejas?.length ? 'Cambiar quiénes lo hacen' : 'Elegir quiénes lo hacen'}` : `👥 ${bl.parejas?.length ? 'Cambiar parejas' : 'Armar parejas'}`}</button></div>`;
   const pa = '', cb = `<div class="cfgbar${bl.items.length > 1 ? ' ind' : ''}">`;
   const md = modoCont(bl), capBtn = conVueltas(bl) ? `<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin:4px 0 8px">${[['e', '⏱ Tiempo por ejercicio', 'Cada ejercicio con su tiempo, todos juntos.'], ['v', '🔁 Por vueltas', 'Una cantidad de vueltas, cada uno a su ritmo.'], ['t', '⌛ Tiempo máximo', 'Todas las vueltas que puedan en un tiempo.']].map(([m, t, d]) => `<button class="btn sm${md === m ? ' pri' : ''}" data-calm="${bi},${m}" style="justify-self:start;white-space:nowrap">${t}</button><span class="note" style="padding:0;text-align:left">${d}</span>`).join('')}</div>` : '';
   if (md === 'v') return `${capBtn}${cb}${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}${pa}</div><div class="note" style="text-align:center">Cada uno hace las ${c.vueltas || 1} vueltas a su ritmo (≈ ${fmt(estimV(bl))}). Cuando terminen todos, tocá ⏭.</div>`;
@@ -1055,7 +1055,7 @@ function cfgTxt(bl) {
   const c = bl.cfg;
   if (bl.k === 'emom') return `Cada minuto: las repeticiones y descanso lo que sobra · ${c.vueltas || 1} vueltas`;
   if (bl.k === 'esc10') return `Escalera de ${escR(bl)} · 3 estaciones (bolsa + físico) · ${c.vueltas || 1} vuelta${(c.vueltas || 1) > 1 ? 's' : ''} · cronómetro por alumno`;
-  if (bl.k === 'circuito') return `En parejas · ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'} · hasta ${fmt(c.w)} cada uno · ${fmt(c.r)} para cambiar`;
+  if (bl.k === 'circuito') return `${c.ind ? 'Individual' : 'En parejas'} · ${c.rondas || 1} ${c.ind ? ((c.rondas || 1) > 1 ? 'vueltas' : 'vuelta') : ((c.rondas || 1) > 1 ? 'rondas' : 'ronda')} · hasta ${fmt(c.w)} cada uno · ${fmt(c.r)} de preparación`;
   if (bl.k === 'pausa') return bl.f === 'prep' ? `${fmt(c.each)} para prepararse` : `${fmt(c.each)} para ponerse vendas y guantes`;
   if (capCont(bl)) return modoCont(bl) === 't' ? `Todas las vueltas que puedan en ${fmt(c.cap || 300)}` : `${vueltasCont(bl)} vueltas a su ritmo`;
   if (bl.k === 'cont' || (!bl.k && (bl.b === 'cal' || bl.b === 'calma'))) return `${fmt(c.each)} cada ejercicio (${bl.items.length} ejercicios)${vueltasCont(bl) > 1 ? ` · ${vueltasCont(bl)} vueltas` : ''}`;
@@ -1246,7 +1246,7 @@ function vClase() {
     bl.items.forEach((it, ii) => { const e = exById(it.id); if (!e) return; h += subGrp(bl, ii);
       h += `<div class="dnd" data-bi="${bi}" data-ii="${ii}">${bl.items.length > 1 ? '<span class="hdl" title="Arrastrá para cambiar el orden" aria-label="Mover">⋮⋮</span>' : ''}` + exRow(e, `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm" data-sw="${bi},${ii}" title="Cambiar">↻</button>${!['circuito', 'esc10', 'emom'].includes(bl.k) ? `<button class="btn sm" data-dup="${bi},${ii}" title="Repetir este ejercicio">🔁</button>` : ''}<button class="btn sm" data-rm="${bi},${ii}" title="Quitar de la clase">✕</button></div>`, `${bl.k === 'rounds' ? `<span class="dstep" title="Cantidad de rounds"><button data-rd="${bi},${ii},-1" aria-label="Menos rounds">−</button><span>${it.rounds || 1} round${(it.rounds || 1) > 1 ? 's' : ''}</span><button data-rd="${bi},${ii},1" aria-label="Más rounds">+</button></span>` : bl.k === 'emom' ? `<span class="dstep" title="Repeticiones por minuto"><button data-rp="${bi},${ii},-1" aria-label="Menos repeticiones">−</button><span>x ${it.reps || 10}</span><button data-rp="${bi},${ii},1" aria-label="Más repeticiones">+</button></span>` : ['circuito', 'esc10'].includes(bl.k) ? `<span class="chip" style="background:#3a1517;color:#ffb3b5">${dosis(bl, it)}</span>` : ''}${!['circuito', 'esc10', 'emom'].includes(bl.k) && !capCont(bl) ? `<span class="dstep${it.w != null ? ' mod' : ''}" title="Tiempo de trabajo de este ejercicio"><button data-iw="${bi},${ii},-1" aria-label="Menos tiempo">−</button><span>${bl.k === 'rounds' ? fmtC(wIt(bl, it)) : dosis(bl, it)}</span><button data-iw="${bi},${ii},1" aria-label="Más tiempo">+</button></span>` : ''}${it.rep ? '<span class="chip rep">repetido reciente</span>' : ''}${afectados(e).length ? `<span class="chip rep">⚠ ${esc(afectados(e).join(', '))}</span>` : ''}`, d.carga) + '</div>'; });
     if (bl.k === 'circuito' && bl.parejas?.length) { const T = d.tiempos || {}, best = Math.min(...Object.values(T).flat().filter(x => x != null)), tt = a => (T[a] || []).filter(x => x != null);
-      h += `<div class="parl">${bl.parejas.map((p, k) => `<div class="parr"><b class="parn">Pareja ${k + 1}</b><span>${p.map(a => `${esc(a)}${tt(a).length ? ` <small class="${tt(a).includes(best) ? 'best' : ''}">${tt(a).includes(best) ? '🥇 ' : ''}${tt(a).map(mmssC).join(' / ')}</small>` : ''}`).join(' <span class="mut">–</span> ')}</span></div>`).join('')}</div>`; }
+      h += `<div class="parl">${bl.parejas.map((p, k) => `<div class="parr"><b class="parn">${bl.cfg.ind ? 'Alumno' : 'Pareja'} ${k + 1}</b><span>${p.map(a => `${esc(a)}${tt(a).length ? ` <small class="${tt(a).includes(best) ? 'best' : ''}">${tt(a).includes(best) ? '🥇 ' : ''}${tt(a).map(mmssC).join(' / ')}</small>` : ''}`).join(' <span class="mut">–</span> ')}</span></div>`).join('')}</div>`; }
     if (bl.k !== 'pausa' && bl.k !== 'circuito') h += `<button class="btn sm" data-add="${bi}" style="margin-top:6px">+ Agregar ejercicio</button>`;
     h += `</div>`;
   });
@@ -1282,7 +1282,7 @@ function textoClase(d) {
   (d.bloques || []).forEach(bl => { L.push(`${emoBloque(bl)} *${titulo(bl)}*${bl.min ? ` (${bl.min} min)` : ''}`); const c = bl.cfg;
     if (bl.k === 'pausa') { L.push(''); return; }
     if (bl.k === 'circ') L.push(`_⏲️ ${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · 🔁 ${c.vueltas} vueltas_`);
-    if (bl.k === 'circuito') { L.push(`_👥 En parejas · 🔁 ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'}_`); (exById(bl.items[0]?.id)?.est || []).forEach((x, j) => L.push(`${j + 1}. ${x.n}${x.x ? ' *(' + x.x + ')*' : ''}`)); return; }
+    if (bl.k === 'circuito') { L.push(`_${c.ind ? '👤 Individual' : '👥 En parejas'} · 🔁 ${c.rondas || 1} ${c.ind ? ((c.rondas || 1) > 1 ? 'vueltas' : 'vuelta') : ((c.rondas || 1) > 1 ? 'rondas' : 'ronda')}_`); (exById(bl.items[0]?.id)?.est || []).forEach((x, j) => L.push(`${j + 1}. ${x.n}${x.x ? ' *(' + x.x + ')*' : ''}`)); return; }
     if (bl.k === 'emom') L.push(`_⏰ Cada minuto: repeticiones y descanso lo que sobra · 🔁 ${c.vueltas || 1} vueltas_`);
     if (capCont(bl)) L.push(modoCont(bl) === 't' ? `_⌛ Todas las vueltas que puedan en ${fmt(c.cap || 300)}_` : `_🔁 ${vueltasCont(bl)} vueltas a su ritmo_`); else if (bl.k === 'cont' && vueltasCont(bl) > 1) L.push(`_🔁 ${vueltasCont(bl)} vueltas_`);
     if (bl.k === 'rounds') L.push(`_🔔 Rounds de ${fmt(c.w)} / ${fmt(c.r)} descanso_`);
@@ -1616,7 +1616,7 @@ function editar(id) {
     m.remove(); guardarEj(ne);
   };
 }
-function iniciarClase(ok) { const ci = S.draft.bloques.findIndex(x => x.k === 'circuito'); if (ci >= 0 && !ok) { editarParejas(ci, () => iniciarClase(1)); return; }
+function iniciarClase(ok) { const ci = S.draft.bloques.findIndex(x => x.k === 'circuito'); if (ci >= 0 && !ok) { (S.draft.bloques[ci].cfg.ind ? elegirPersonas : editarParejas)(ci, () => iniciarClase(1)); return; }
   const ei = S.draft.bloques.findIndex(x => x.k === 'esc10'); if (ei >= 0 && ok !== 2) { elegirPersonas(ei, () => iniciarClase(2)); return; } // siempre confirmar las parejas antes de arrancar
   abrirLive(timeline(S.draft), 'Clase', `${FORMATOS[S.draft.formato] || ''} · Carga ${(CARGAS[S.draft.carga] || 'Normal').toLowerCase()}`, true); }
 function editarPlan(p) { S.edPlan = { prev: S.draft }; S.draft = JSON.parse(JSON.stringify({ ...p, _id: null, _saved: false, _plan: p._id })); delete S.draft._id; S.draft.bloques.forEach(bl => bl.min = Math.round(durBloque(bl) / 60)); S.draft.dur = durTotal(S.draft.bloques); S.tab = 'clase'; render(); window.scrollTo(0, 0); }
@@ -1743,7 +1743,8 @@ $('#main').addEventListener('click', e => {
   if (b.id === 'b-add10' && S.draft) { ponerPreset(bloques10x10, '10 x 10', 'dura'); return; }
   if (b.dataset.d10 && S.draft) { const bl = S.draft.bloques[+b.dataset.d10], uno = bl.cfg.vueltas !== 1; bl.items = d10Items(bl.g, uno ? 10 : 2); bl.cfg = { ...bl.cfg, vueltas: uno ? 1 : 5 }; recalcular(); return; }
   if (b.dataset.addcirc && S.draft) { const e = exById(b.dataset.addcirc); ponerPreset(() => [{ b: 'fis', t: '🌴 ' + e.n, k: 'circuito', f: null, cfg: { w: 360, r: 60, rondas: 1 }, items: [{ id: e.id }] }], e.n, 'dura'); return; }
-  if (b.dataset.par && S.draft) { editarParejas(+b.dataset.par); return; }
+  if (b.dataset.par && S.draft) { (S.draft.bloques[+b.dataset.par].cfg.ind ? elegirPersonas : editarParejas)(+b.dataset.par); return; }
+  if (b.dataset.cind && S.draft) { const [x, v] = b.dataset.cind.split(',').map(Number), bl = S.draft.bloques[x]; if (!!bl.cfg.ind !== !!v) { bl.cfg = { ...bl.cfg, ind: v ? 1 : 0 }; delete bl.parejas; } recalcular(); return; }
   if (b.dataset.ren && S.draft) { const bl = S.draft.bloques[+b.dataset.ren], sp = b.parentNode.querySelector('.bt'), inp = document.createElement('input');
     inp.value = titulo(bl); inp.className = 'reni'; sp.replaceWith(inp); b.style.display = 'none'; inp.focus(); inp.select();
     const ok = () => { const v = inp.value.trim(); if (v) bl.t = v; saveDraftLocal(); render(); };
@@ -1809,8 +1810,8 @@ function timeline(d) {
     if (k === 'esc10') { const G = []; bl.items.forEach(it => { const g = it.gr || ''; let x = G.find(z => z.g === g); if (!x) G.push(x = { g, it: [] }); x.it.push(it); });
       G.forEach((x, gi) => { const es = x.it.map(i => exById(i.id)).filter(Boolean); if (!es.length) return; T.push({ f: 'work', s: c.cap, crono: 1, n: es.map(e => e.n).join(' + '), a: es[es.length - 1].a, m: [], blk: B, sub: `${x.g} · de ${escR(bl)}`, say: `${x.g}. ${es.map(e => e.n).join(' más ')}. ${bl.inv ? 'De diez a uno' : 'De uno a diez'}.` }); if (gi < G.length - 1 && c.r) T.push({ f: 'rest', s: c.r, n: 'Cambio de estación', blk: B }); }); return; }
     if (k === 'circuito' && bl.parejas?.length) { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1, mx = Math.max(...bl.parejas.map(p => p.length));
-      T.push({ f: 'work', s: R * mx * c.w, n: e.n, a: null, m: [], pares: bl.parejas, rondas: R, blk: B, sub: '' }); return; }
-    if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1; for (let v = 1; v <= R; v++) for (let q = 1; q <= 2; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < 2) T.push({ f: 'rest', s: c.r, n: 'Cambio de pareja', blk: B, keep: 1 }); } return; }
+      T.push({ f: 'work', s: R * mx * c.w + (R * mx - 1) * (c.r || 0), rv: c.r || 0, cambio: 1, ind: c.ind ? 1 : 0, n: e.n, a: null, m: [], pares: bl.parejas, rondas: R, blk: B, sub: '' }); return; }
+    if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1, Q = c.ind ? 1 : 2; for (let v = 1; v <= R; v++) for (let q = 1; q <= Q; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: c.ind ? (R > 1 ? `Vuelta ${v} de ${R}` : '') : `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < Q) T.push({ f: 'rest', s: c.r, n: c.ind ? 'Preparación' : 'Cambio de pareja', blk: B, keep: 1 }); } return; }
     const items = bl.items.map(it => ({ it, e: exById(it.id) })).filter(x => x.e); if (!items.length) return;
     if (k === 'emom') { const R = c.vueltas || 1, n = items.length; for (let v = 1; v <= R; v++) items.forEach(({ e, it }, ix) => T.push({ f: 'work', s: c.w || 60, n: `${it.reps || 10} ${e.n}`, a: e.a, m: e.m || [], blk: B, sub: `Minuto ${(v - 1) * n + ix + 1} de ${R * n}` })); return; }
     if (capCont(bl)) { const V = vueltasCont(bl), tm = modoCont(bl) === 't', s = durBloque(bl); T.push({ f: 'work', s, n: B, a: items[0].e.a, m: [], blk: B, sub: tm ? `Todas las vueltas que puedan · ${fmt(s)}` : `${V} vueltas a su ritmo`, lst: items.map(x => x.e.n), vu: tm ? 0 : V, say: tm ? `${B}. Todas las vueltas que puedan en ${Math.round(s / 60)} minutos.` : `${B}. ${V} vueltas a su ritmo.` }); return; }
@@ -1930,10 +1931,10 @@ function pintarPar(full) { const s = live.segs[live.i]; if (!s?.pares) return; c
   const T = (S.draft && (S.draft.tiempos ||= {})) || {};
   live.pst.forEach((st, k) => { const box = $('#lv-par').children[k + (s.esc ? 1 : 0)]; if (!box) return; const cur = st.q[st.i], fin = !cur;
     box.classList.toggle('fin', fin);
-    const solo = s.pares[k].length === 1, Rl = s.esc ? 'Vuelta' : 'Ronda'; box.querySelector('.pp-r').textContent = (solo ? '' : `Pareja ${k + 1}`) + (fin ? (solo ? '¡Terminó!' : ' · ¡Terminaron!') : s.rondas > 1 ? `${solo ? '' : ' · '}${Rl} ${cur.r + 1} de ${s.rondas}` : '');
+    const solo = s.pares[k].length === 1, Rl = s.esc || s.ind ? 'Vuelta' : 'Ronda'; box.querySelector('.pp-r').textContent = (solo ? '' : `Pareja ${k + 1}`) + (fin ? (solo ? '¡Terminó!' : ' · ¡Terminaron!') : s.rondas > 1 ? `${solo ? '' : ' · '}${Rl} ${cur.r + 1} de ${s.rondas}` : '');
     box.querySelector('.pp-n').textContent = fin ? s.pares[k].join(' – ') : cur.a;
-    const enDesc = !fin && st.t0 > el; if (st.rest && !enDesc && !fin) { st.rest = 0; bell(1); hablar(`${cur.a}, arranca la vuelta ${cur.r + 1}.`); }
-    box.querySelector('.pp-t').textContent = fin ? '' : enDesc ? 'Descanso ' + mmss(st.t0 - el) : mmss(el - st.t0); box.classList.toggle('desc', enDesc); box.querySelector('.pp-ok').textContent = enDesc ? '▶ Arrancar ya' : '✓ Terminó';
+    const enDesc = !fin && st.t0 > el; if (st.rest && !enDesc && !fin) { st.rest = 0; bell(1); hablar(s.cambio && !solo ? `${cur.a}, arrancá.` : `${cur.a}, arranca la vuelta ${cur.r + 1}.`); }
+    box.querySelector('.pp-t').textContent = fin ? '' : enDesc ? (s.cambio ? 'Prep. ' : 'Descanso ') + mmss(st.t0 - el) : mmss(el - st.t0); box.classList.toggle('desc', enDesc); box.querySelector('.pp-ok').textContent = enDesc ? '▶ Arrancar ya' : '✓ Terminó';
     box.querySelector('.pp-a').textContent = fin || solo ? '' : 'asiste: ' + s.pares[k].filter(x => x !== cur.a).join(', ');
     box.querySelector('.pp-ok').style.display = fin ? 'none' : ''; box.querySelector('.pp-un').style.visibility = st.i ? '' : 'hidden';
     box.querySelector('.pp-h').innerHTML = st.q.slice(0, st.i).map(x => `${esc(x.a)} ${mmssC((T[x.a] || [])[x.r] || 0)}`).join(' · '); }); }
@@ -1941,8 +1942,8 @@ function marcarPar(k, des) { const s = live.segs[live.i]; if (!s?.pares || !S.dr
   if (des) { if (!st.i) return; st.rest = 0; st.i--; const x = st.q[st.i]; st.t0 = el - ((T[x.a] || [])[x.r] || 0); if (T[x.a]) T[x.a][x.r] = null; }
   else { if (st.t0 > el) { st.t0 = el; st.rest = 0; bell(1); hablar(`${st.q[st.i]?.a || ''}, arrancá.`); pintarPar(); return; } // en descanso: arrancar ya
     const x = st.q[st.i]; if (!x) return; (T[x.a] ||= [])[x.r] = el - st.t0; st.i++; st.t0 = el; bell(1); const nx = st.q[st.i], solo = s.pares[k].length === 1;
-    if (nx && solo && s.rv) { st.t0 = el + s.rv; st.rest = 1; } // descanso entre vueltas (1 a 10): el cronómetro de la vuelta siguiente arranca después
-    hablar(nx ? `${x.a}, ${mmssC(T[x.a][x.r]).replace("'", ' minutos ').replace('"', ' segundos')}. ${solo ? (s.rv ? `Descanso ${s.rv >= 60 ? Math.round(s.rv / 60) + ' minuto' + (s.rv >= 120 ? 's' : '') : s.rv + ' segundos'}.` : 'Sigue.') : `Sigue ${nx.a}.`}` : (solo ? `${x.a} terminó.` : `${x.a} terminó. Pareja completa.`)); }
+    if (nx && (solo || s.cambio) && s.rv) { st.t0 = el + s.rv; st.rest = 1; } // descanso entre vueltas (1 a 10): el cronómetro de la vuelta siguiente arranca después
+    hablar(nx ? `${x.a}, ${mmssC(T[x.a][x.r]).replace("'", ' minutos ').replace('"', ' segundos')}. ${solo ? (s.rv ? `${s.cambio ? 'Preparación' : 'Descanso'} ${s.rv >= 60 ? Math.round(s.rv / 60) + ' minuto' + (s.rv >= 120 ? 's' : '') : s.rv + ' segundos'}.` : 'Sigue.') : `Sigue ${nx.a}.${s.cambio && s.rv ? ` Preparación ${s.rv} segundos.` : ''}`}` : (solo ? `${x.a} terminó.` : `${x.a} terminó. Pareja completa.`)); }
   saveDraftLocal(); if (S.draft._saved && S.draft._id && S.db) { const id = S.draft._id, tt = JSON.parse(JSON.stringify(T)); serial(() => clasesRef().doc(id).update({ tiempos: tt })); }
   pintarPar(); if (live.pst.every(p => p.i >= p.q.length)) setTimeout(() => { if (live.segs[live.i] === s && live.pst.every(p => p.i >= p.q.length)) { live.i++; iniciarSeg(); if (live.run) startTick(); } }, 1500); }
 function pintarEst() { const s = live.segs[live.i], E = s.est, j = live.est, x = E[j];
