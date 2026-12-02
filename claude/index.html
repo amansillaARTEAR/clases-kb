@@ -677,7 +677,7 @@ const FILT = {
 const sedesDe = e => (e.sedes && e.sedes.length ? e.sedes : [DEFG()[0]]);
 const enSede = e => sedesDe(e).includes(sedeAct().id);
 const circuitos = () => (S.banco || []).filter(e => e.est && e.on !== false && enSede(e));
-// ===== 10 x 10: 10" trabajo / 10" descanso, 10 rounds por grupo, 1' entre grupos =====
+// ===== 10 x 10: 10" trabajo / 10" descanso, 10 rounds por grupo (2 ejercicios alternados), 30" entre grupos =====
 const D10G = [['sup', 'fis', 'Tren superior'], ['core', 'core', 'Core'], ['inf', 'fis', 'Tren inferior']];
 // en el 10 x 10 trabajan todos a la vez: solo ejercicios cuyo material alcance para todos
 const d10Gente = () => Math.max(2, S.draft?.alumnos || (S.alumnos || []).filter(a => alEnGrupo(a) && !esProfe(a)).length || 2);
@@ -752,7 +752,7 @@ function sembrarClase24() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.ba
   const c = claseProfe24(), ya = (S.plan || []).find(p => p.sede === c.sede && p.hor === c.hor && new Date(p.fecha).toDateString() === new Date(c.fecha).toDateString()), id = ya?._id || 'p20261124_' + c.sede + '_' + c.hor + '_profe';
   serial(() => S.db.doc('plan/' + id).set(JSON.parse(JSON.stringify(c))));
   toast('📅 Cargué la clase del martes 24 en Próximas clases planificadas.'); } catch (e) { console.error(e); } }
-function bloques10x10() { return D10G.map(([g, , t], k) => ({ b: g === 'core' ? 'core' : 'fis', t: '⏱ 10 x 10 · ' + t, k: 'circ', f: 'd10', g, cfg: { w: 10, r: 10, vueltas: 1, rv: 10, ...(k ? { pa: 60 } : {}) }, items: d10Items(g, 10) })); }
+function bloques10x10() { return D10G.map(([g, , t], k) => ({ b: g === 'core' ? 'core' : 'fis', t: '⏱ 10 x 10 · ' + t, k: 'circ', f: 'd10', g, cfg: { w: 10, r: 10, vueltas: 5, rv: 10, ...(k ? { pa: 30 } : {}) }, items: d10Items(g, 2) })); }
 // estiramientos ordenados por zona del cuerpo, de la cabeza a los pies
 const ZCUERPO = [/cuello|cabeza/, /hombro|tricep|brazo|antebrazo|muneca|pecho|dorsal/, /espalda|columna|torsion|cobra|abdomin|nino/, /lumbar|cadera|gluteo|mariposa|aductor/, /abertura|isquio|cuadricep|pierna/, /pantorrilla|tobillo|gemelo/];
 const zonaCuerpo = e => { const t = NRM(e.n + ' ' + (e.d || '')), n = NRM(e.n); if (/general|respiracion/.test(n)) return -1; if (/lumbar/.test(n)) return 3; let i = ZCUERPO.findIndex(r => r.test(n)); if (i < 0) i = ZCUERPO.findIndex(r => r.test(t)); return i < 0 ? 99 : i; };
@@ -1164,7 +1164,7 @@ function vClase() {
     h += `<div class="card"><b>🧩 Bloques y circuitos predefinidos</b><div class="note" style="padding:2px 0 8px">Competencia se suma a la clase. Los circuitos <b>reemplazan al bloque Circuito</b>.</div><div style="display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;align-items:center">
       ${(() => { const R = (btn, txt) => `${btn}<small class="mut" style="line-height:1.2;font-size:11.5px">${txt}</small>`, ya = d.bloques.some(b => b.b === 'pel'), yaG = d.bloques.some(b => b.g === 'grp');
         return R(`<button class="btn sm" id="b-addgrp" ${yaG ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">💪 3 x 4${yaG ? ' ✓' : ''}</button>`, '12 ejercicios (4 tren sup., 4 tren inf., 4 core) de 20" / 5"; 3 vueltas con 1\' entre vueltas.')
-        + R(`<button class="btn sm" id="b-add10" ${ya10 ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">⏱ 10 x 10${ya10 ? ' ✓' : ''}</button>`, '10" trabajo / 10" descanso; 1\' entre grupos.')
+        + R(`<button class="btn sm" id="b-add10" ${ya10 ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">⏱ 10 x 10${ya10 ? ' ✓' : ''}</button>`, '10" trabajo / 10" descanso; 2 ejercicios por grupo; 30" entre grupos.')
         + cs.map(e => { const y = d.bloques.some(b => b.k === 'circuito' && b.items[0]?.id === e.id); return R(`<button class="btn sm" data-addcirc="${e.id}" ${y ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🌴 ${esc(e.n)}${y ? ' ✓' : ''}</button>`, e.id === 'circuito_selvatico' ? 'Estaciones por parejas, con tiempo de cada pareja.' : esc((e.d || '').split('.')[0])); }).join('')
         + (new Date() < new Date(2026, 10, 25) ? R(`<button class="btn sm" id="b-cl24" style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2;border-color:#f4a261">📋 Clase martes 24</button>`, 'La clase completa que armaste para mañana (1 a 10, técnica con rodillas, 6 guanteos, 2 paos).') : '')
         + R(`<button class="btn sm" id="b-add1a10" ${d.bloques.some(b => b.g === 'esc10') ? 'disabled' : ''} style="justify-self:start;white-space:nowrap;padding:3px 9px;font-size:12px;min-height:0;line-height:1.2">🔟 1 a 10${d.bloques.some(b => b.g === 'esc10') ? ' ✓' : ''}</button>`, 'Bolsa + físico de 1 a 10, en 3 estaciones (tren sup., core, piernas). Con guantes.')
