@@ -845,7 +845,7 @@ const durTotal = B => Math.round(B.reduce((a, b) => a + b.min, 0) + B.filter((b,
 function durBloque(bl) { if (bl.k !== 'pausa' && bl.k !== 'circuito' && !bl.items.length) return 0;
   const c = bl.cfg, n = bl.items.length;
   const W = it => wIt(bl, it), sw = bl.items.reduce((a, it) => a + W(it), 0);
-  if (bl.k === 'cont') return sw + (n - 1) * (c.r || 0);
+  if (bl.k === 'cont') { const V = vueltasCont(bl); return V * sw + (V * n - 1) * (c.r || 0); }
   if (bl.k === 'pausa') return c.each;
   if (bl.k === 'emom') return (c.vueltas || 1) * n * (c.w || 60);
   if (bl.k === 'esc10') return (c.vueltas || 1) * 3 * 200 + ((c.vueltas || 1) - 1) * (c.rv ?? 60);
@@ -1000,7 +1000,7 @@ function cfgEdit(bl, bi) {
   if (bl.k === 'esc10') return `<div class="cfgbar">${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}${stp('rv', fmt0(c.rv ?? 60), 'Desc. vueltas')}</div><div class="note" style="text-align:center">En cada estación: bolsa x 1 + físico x 1, después x 2… hasta x 10. Cada alumno tiene su cronómetro y toca ✓ al terminar la vuelta.</div>`;
   if (bl.k === 'circuito') return `<div class="cfgbar">${stp('w', fmtC(c.w), 'Tiempo máx.')}${stp('r', fmt0(c.r), 'Cambio')}${stp('rondas', String(c.rondas || 1), 'Rondas')}</div><div class="note" style="text-align:center">Uno hace el circuito y el compañero lo asiste; después cambian.</div><div class="row" style="justify-content:center;align-items:center;gap:8px;margin:6px 0"><button class="btn sm" data-par="${bi}">👥 ${bl.parejas?.length ? 'Cambiar parejas' : 'Armar parejas'}</button></div>`;
   const pa = '', cb = `<div class="cfgbar${bl.items.length > 1 ? ' ind' : ''}">`;
-  if (bl.k === 'cont') return `${cb}${stp('each', fmtC(c.each), 'Trabajo')}${stp('r', fmt0(c.r || 0), 'Descanso')}${pa}</div>`;
+  if (bl.k === 'cont') return `${cb}${stp('each', fmtC(c.each), 'Trabajo')}${stp('r', fmt0(c.r || 0), 'Descanso')}${conVueltas(bl) ? stp('vueltas', String(c.vueltas || 1), 'Vueltas') : ''}${pa}</div>`;
   if (bl.k === 'rounds') return `${cb}${stp('w', fmtC(c.w), 'Trabajo')}${stp('r', fmt0(c.r), 'Descanso')}${pa}</div>`;
   return `${cb}${stp('w', fmtC(c.w), 'Trabajo')}${stp('r', fmt0(c.r), 'Descanso')}${stp('vueltas', String(c.vueltas), 'Vueltas')}${c.vueltas > 1 ? stp('rv', fmt0(c.rv ?? PAUSA()), 'Desc. vueltas') : ''}${pa}</div>`;
 }
@@ -1010,7 +1010,7 @@ function pasoCfg(bi, k, dir) {
   paso = k === 'vueltas' ? 1 : k === 'cap' ? 60 : 5;
   if (k === 'rondas') { bl.cfg = { ...bl.cfg, rondas: Math.min(4, Math.max(1, (bl.cfg.rondas || 1) + dir)) }; recalcular(); return; }
   const min = k === 'vueltas' ? 1 : ['r', 'rv', 'pa'].includes(k) ? 0 : paso;
-  const cur = k === 'pa' ? paDe(bl) : bl.cfg[k] ?? (k === 'rv' ? PAUSA() : 0);
+  const cur = k === 'pa' ? paDe(bl) : bl.cfg[k] ?? (k === 'rv' ? PAUSA() : k === 'vueltas' ? 1 : 0);
   bl.cfg = { ...bl.cfg, [k]: Math.max(min, cur + dir * paso) }; recalcular();
 }
 function cfgTxt(bl) {
@@ -1019,10 +1019,13 @@ function cfgTxt(bl) {
   if (bl.k === 'esc10') return `Escalera de 1 a 10 · 3 estaciones (bolsa + físico) · ${c.vueltas || 1} vuelta${(c.vueltas || 1) > 1 ? 's' : ''} · cronómetro por alumno`;
   if (bl.k === 'circuito') return `En parejas · ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'} · hasta ${fmt(c.w)} cada uno · ${fmt(c.r)} para cambiar`;
   if (bl.k === 'pausa') return bl.f === 'prep' ? `${fmt(c.each)} para prepararse` : `${fmt(c.each)} para ponerse vendas y guantes`;
-  if (bl.k === 'cont' || (!bl.k && (bl.b === 'cal' || bl.b === 'calma'))) return `${fmt(c.each)} cada ejercicio (${bl.items.length} ejercicios)`;
+  if (bl.k === 'cont' || (!bl.k && (bl.b === 'cal' || bl.b === 'calma'))) return `${fmt(c.each)} cada ejercicio (${bl.items.length} ejercicios)${vueltasCont(bl) > 1 ? ` · ${vueltasCont(bl)} vueltas` : ''}`;
   if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) return `Rounds de ${fmt(c.w)} con ${fmt(c.r)} de descanso`;
   return `${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · ${c.vueltas} vueltas`;
 }
+// vueltas en la entrada en calor (no en movimiento articular ni soga)
+const conVueltas = bl => bl.k === 'cont' && bl.b === 'cal' && bl.f !== 'soga' && bl.t !== 'Movimiento articular';
+const vueltasCont = bl => conVueltas(bl) ? Math.max(1, bl.cfg?.vueltas || 1) : 1;
 const wIt = (bl, it) => it.w ?? (bl.k === 'cont' || (bl.cfg.each && !bl.cfg.w) ? bl.cfg.each : bl.cfg.w);
 function dosis(bl, it) { const c = bl.cfg; if (bl.k === 'emom') return `x ${it.reps || 10} c/minuto`; if (bl.k === 'esc10') return '1 → 10'; if (bl.k === 'circuito') return `${c.rondas || 1} × ${fmtC(c.w)} c/u`; if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) { const r = it.rounds || 1; return `${r} × ${fmtC(wIt(bl, it))}`; } if (c.each) return fmtC(wIt(bl, it)); return `${fmtC(wIt(bl, it))} × ${c.vueltas}`; }
 
@@ -1236,6 +1239,7 @@ function textoClase(d) {
     if (bl.k === 'circ') L.push(`_⏲️ ${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · 🔁 ${c.vueltas} vueltas_`);
     if (bl.k === 'circuito') { L.push(`_👥 En parejas · 🔁 ${c.rondas || 1} ${(c.rondas || 1) > 1 ? 'rondas' : 'ronda'}_`); (exById(bl.items[0]?.id)?.est || []).forEach((x, j) => L.push(`${j + 1}. ${x.n}${x.x ? ' *(' + x.x + ')*' : ''}`)); return; }
     if (bl.k === 'emom') L.push(`_⏰ Cada minuto: repeticiones y descanso lo que sobra · 🔁 ${c.vueltas || 1} vueltas_`);
+    if (bl.k === 'cont' && vueltasCont(bl) > 1) L.push(`_🔁 ${vueltasCont(bl)} vueltas_`);
     if (bl.k === 'rounds') L.push(`_🔔 Rounds de ${fmt(c.w)} / ${fmt(c.r)} descanso_`);
     bl.items.forEach(it => { const e = exById(it.id); L.push(`▪️ ${e?.n || it.n || it.id}${pesoSug(e, d.carga, 1) ? ` (🏋️ ${pesoSug(e, d.carga, 1)})` : ''}${bl.k === 'cont' && c.each ? ' – ' + fmt(c.each) : bl.k === 'rounds' && (it.rounds || 1) > 1 ? ` (${it.rounds} rounds)` : bl.k === 'emom' ? ` – x${it.reps || 10}` : ''}`); });
     L.push(''); });
@@ -1762,7 +1766,7 @@ function timeline(d) {
     if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1; for (let v = 1; v <= R; v++) for (let q = 1; q <= 2; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < 2) T.push({ f: 'rest', s: c.r, n: 'Cambio de pareja', blk: B, keep: 1 }); } return; }
     const items = bl.items.map(it => ({ it, e: exById(it.id) })).filter(x => x.e); if (!items.length) return;
     if (k === 'emom') { const R = c.vueltas || 1, n = items.length; for (let v = 1; v <= R; v++) items.forEach(({ e, it }, ix) => T.push({ f: 'work', s: c.w || 60, n: `${it.reps || 10} ${e.n}`, a: e.a, m: e.m || [], blk: B, sub: `Minuto ${(v - 1) * n + ix + 1} de ${R * n}` })); return; }
-    if (k === 'cont') items.forEach(({ e, it }, ix) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: fmt(c.each) }); if (c.r > 0 && ix < items.length - 1) T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); });
+    if (k === 'cont') { const V = vueltasCont(bl); for (let v = 1; v <= V; v++) items.forEach(({ e, it }, ix) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: V > 1 ? `Vuelta ${v} de ${V}` : fmt(c.each) }); if (c.r > 0 && (ix < items.length - 1 || v < V)) T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); }); }
     else if (k === 'rounds') { const tot = items.reduce((a, x) => a + (x.it.rounds || 1), 0); let i = 0;
       items.forEach(({ e, it }) => { for (let r = 1; r <= (it.rounds || 1); r++) { i++; T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Round ${i} de ${tot}`, inter: e.id === 'bolsa_intercalada', combo: bl.f === 'guanteo' || /^Ataque y defensa/.test(e.n) ? null : /^Técnica: /.test(e.n) ? 'fijo:' + e.n.replace(/^Técnica: /, '').replace(/ \+ /g, ', ') : ((e.m || []).includes('foco') ? 'manos' : 'todo') }); T.push({ f: 'rest', s: c.r, n: 'Descanso', blk: B }); } }); }
     else for (let v = 1; v <= c.vueltas; v++) { items.forEach(({ e, it }) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n + (pesoSug(e, d.carga, 1) ? ` · ${pesoSug(e, d.carga, 1)}` : ''), a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Vuelta ${v} de ${c.vueltas}` }); T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); }); if (v < c.vueltas) T.push({ f: 'rest', s: c.rv ?? PAUSA(), n: 'Descanso entre vueltas', blk: B, keep: 1 }); }
