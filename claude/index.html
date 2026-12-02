@@ -100,6 +100,8 @@ button.renb{background:none;border:0;cursor:pointer;font-size:13px;opacity:.6;pa
 .sugbox{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#f4a26122;border:1px solid #f4a261;color:#ffd9b8;font-size:13px}.sugbox b{color:#fff}
 .agth svg{width:100%;height:100%;display:block}
 button.delb{font-size:11px;padding:3px 8px;color:#ff6b6b;border-color:#e5383b66}button.delb.sure{background:#e5383b;color:#fff;border-color:#e5383b}
+#lv-list{display:none;flex:1;min-height:0;overflow:auto;margin:6px 8px 0;background:#0004;border-radius:12px;padding:4px 12px 8px;font:600 clamp(15px,4vw,19px)/1.3 system-ui;text-align:left}#live.lista #lv-list{display:block}#live.lista #lv-svg{display:none!important}#live.big #lv-list{font-size:min(3.4vh,2.6vw)}
+.ll-b{font:800 12px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#f4c430;margin:10px 0 3px}.ll-b small{color:#fff;opacity:.7;text-transform:none;letter-spacing:0;font-weight:600}.ll-i{padding:2px 0}.ll-pas{opacity:.4}.ll-cur{color:#ffe066;font-weight:900}.ll-cur::before{content:'▶ '}
 #lv-next{text-align:center;font:600 14px system-ui;opacity:.85;min-height:18px}
 #lv-bar{height:8px;background:rgba(0,0,0,.25);margin:auto 4px 10px;border-radius:6px;overflow:hidden}
 #lv-bar div{height:100%;background:#fff;width:0;transition:width .2s linear}
@@ -146,6 +148,7 @@ button.delb{font-size:11px;padding:3px 8px;color:#ff6b6b;border-color:#e5383b66}
   <div id="lv-round"></div>
   <div id="lv-name"></div>
   <svg id="lv-svg" viewBox="0 -12 100 112"></svg>
+  <div id="lv-list"></div>
   <div id="lv-next"></div>
   <div id="lv-par" style="display:none"></div>
   <button id="lv-rep" style="display:none;margin:8px auto 0;padding:9px 16px;font:800 14px system-ui;border-radius:12px;border:1px solid #fff6;background:#0003;color:#fff">🔁 Repetir ejercicio</button>
@@ -156,7 +159,8 @@ button.delb{font-size:11px;padding:3px 8px;color:#ff6b6b;border-color:#e5383b66}
     <button id="lv-play" class="big" aria-label="Pausa">⏸</button>
     <button id="lv-nxt" aria-label="Siguiente">⏭</button>
     <button id="lv-voice" aria-label="Voz">🔊</button>
-    <button id="lv-combo" aria-label="Combinaciones" style="font-size:13px;font-weight:800">1-2</button>
+    <button id="lv-lst" aria-label="Lista de ejercicios" title="Lista de ejercicios">📋</button>
+    <button id="lv-combo" aria-label="Combinaciones" style="font-size:13px;font-weight:800;white-space:nowrap">1-2</button>
     <button id="lv-big" aria-label="Pantalla grande" title="Pantalla grande">⛶</button>
     <button id="lv-close" aria-label="Cerrar">✕</button>
   </div>
@@ -1827,7 +1831,13 @@ function abrirLive(segs, titulo, cfgTxt, esClase) {
   AC(); iniciarSeg(); live.run = true; startTick(); updPlay();
 }
 function restante() { return live.left + live.segs.slice(live.i + 1).reduce((a, s) => a + s.s, 0); }
-function setFase(f) { live.fase = f; $('#live').className = 'on ' + f + (live.pm && f === 'work' ? ' pares' : '') + (live.big ? ' big' : '') + (live.big && live.ctl ? ' ctl' : ''); }
+function setFase(f) { live.fase = f; $('#live').className = 'on ' + f + (live.pm && f === 'work' ? ' pares' : '') + (live.big ? ' big' : '') + (live.big && live.ctl ? ' ctl' : '') + (live.lista ? ' lista' : ''); if (live.lista) pintarLista(); }
+// lista de la clase durante la reproducción: todos los bloques con sus ejercicios, marcando por dónde va
+function pintarLista() { const el = $('#lv-list'); if (!el || !live.segs) return; const G = [], cur = live.segs[live.i]; let pos = -1;
+  live.segs.forEach((s, k) => { if (s.f !== 'work') return; const b = s.blk || live.titulo; let g = G[G.length - 1]; if (!g || g.b !== b) G.push(g = { b, it: [], k0: k, k1: k }); g.k1 = k; let it = g.it.find(x => x.n === s.n); if (!it) g.it.push(it = { n: s.n, ks: [] }); it.ks.push(k); });
+  const kc = cur?.f === 'work' ? live.i : live.segs.findIndex((s, k) => k > live.i && s.f === 'work');
+  el.innerHTML = G.map(g => { const pas = kc < 0 || g.k1 < kc, vu = Math.max(...g.it.map(x => x.ks.length)); return `<div class="ll-b${pas ? ' ll-pas' : ''}">${esc(g.b)}${vu > 1 ? ` <small>· ${vu} vueltas</small>` : ''}</div>` + g.it.map(x => { const c = x.ks.includes(kc); return `<div class="ll-i${c ? ' ll-cur' : pas ? ' ll-pas' : ''}">${esc(x.n)}</div>`; }).join(''); }).join('');
+  const c = el.querySelector('.ll-cur'); if (c) el.scrollTop = Math.max(0, c.offsetTop - el.offsetTop - 60); }
 function iniciarSeg() {
   const s = live.segs[live.i]; if (!s) { finLive(); return; }
   live.left = s.s; const sa = s.f === 'work' ? s : s.next; live.anim = sa?.a || null; live.animM = sa?.m; live.animH = sa?.h; live.say10 = false; live.warned = false;
@@ -1950,6 +1960,8 @@ $('#lv-close').onclick = null; tapLive('#lv-close', () => { if (live.big) { live
 tapLive('#lv-big', () => { live.big = !live.big; live.ctl = false; try { if (live.big) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} setFase(live.fase || 'prep'); });
 // en pantalla grande, tocar la pantalla muestra/oculta los controles
 $('#live').addEventListener('pointerdown', e => { if (!live.big || e.target.closest('.lc')) return; live.ctl = !live.ctl; setFase(live.fase); clearTimeout(live.ctlT); if (live.ctl) live.ctlT = setTimeout(() => { live.ctl = false; setFase(live.fase); }, 5000); });
+tapLive('#lv-lst', () => { live.lista = !live.lista; try { localStorage.setItem('kb_lista', live.lista ? 1 : ''); } catch (e) {} $('#lv-lst').style.opacity = live.lista ? 1 : .5; setFase(live.fase || 'prep'); });
+try { live.lista = !!localStorage.getItem('kb_lista'); } catch (e) {} $('#lv-lst').style.opacity = live.lista ? 1 : .5;
 $('#lv-combo').onclick = () => { live.comboOn = !live.comboOn; $('#lv-combo').style.opacity = live.comboOn ? 1 : .4; toast(live.comboOn ? 'Combinaciones activadas' : 'Combinaciones desactivadas'); };
 
 /* ================= INICIO ================= */
