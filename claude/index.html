@@ -1999,7 +1999,9 @@ function dobleToque(k, msg, fn) { const n = Date.now(); if (live.cf === k && n -
 window.addEventListener('popstate', () => { if (!live.on) return; try { history.pushState({ live: 1 }, ''); } catch (e) {} avisoLive('Para salir tocá ✕ dos veces'); });
 tapLive('#lv-nxt', () => dobleToque('nxt', 'Tocá ⏭ otra vez para saltar', () => { if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } }));
 $('#lv-prev').onclick = null; tapLive('#lv-prev', () => dobleToque('prev', 'Tocá ⏮ otra vez para volver atrás', () => { if (live.i > 0) { live.i--; iniciarSeg(); if (live.run) startTick(); } }));
-$('#lv-voice').onclick = () => { live.voice = !live.voice; $('#lv-voice').textContent = live.voice ? '🔊' : '🔇'; if (!live.voice) { try { tts?.stop().catch(() => {}); speechSynthesis?.cancel(); } catch (e) {} } };
+// la voz que dice los ejercicios arranca apagada (quedan la campana y los pitidos); 🔊/🔇 la prende y se recuerda
+try { live.voice = localStorage.getItem('kb_voz') === '1'; } catch (e) { live.voice = false; } $('#lv-voice').textContent = live.voice ? '🔊' : '🔇';
+$('#lv-voice').onclick = () => { live.voice = !live.voice; try { localStorage.setItem('kb_voz', live.voice ? '1' : '0'); } catch (e) {} $('#lv-voice').textContent = live.voice ? '🔊' : '🔇'; if (!live.voice) { try { tts?.stop().catch(() => {}); speechSynthesis?.cancel(); } catch (e) {} } };
 $('#lv-close').onclick = null; tapLive('#lv-close', () => { const salir = () => { if (live.big) { live.big = false; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} } cerrarLive(); }; if (live.fase === 'end' || live.i >= live.segs.length) salir(); else dobleToque('close', 'Tocá ✕ otra vez para salir de la clase', salir); });
 tapLive('#lv-big', () => { live.big = !live.big; live.ctl = false; try { if (live.big) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} setFase(live.fase || 'prep'); });
 // en pantalla grande, tocar la pantalla muestra/oculta los controles
