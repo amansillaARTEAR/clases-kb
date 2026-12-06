@@ -1555,7 +1555,7 @@ async function guardarClase() {
 }
 
 /* ================= MODAL EDITAR ================= */
-function modal(html) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); hookAnims(m); return m; }
+function modal(html) { const m = document.createElement('div'); m.className = 'modal'; if (live.on) m.style.zIndex = 40; m.innerHTML = `<div class="box">${html}</div>`; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); hookAnims(m); return m; }
 function editar(id) {
   const e = id ? exById(id) : { id: 'ej_' + Date.now().toString(36), n: '', b: 'fis', p: 'inf', m: [], a: 'squat', d: '', on: true };
   const m = modal(`<h3 style="margin-top:0">${id ? 'Editar' : 'Nuevo'} ejercicio</h3><svg class="big" id="ed-svg" viewBox="0 -12 100 112" data-anim="${e.a}"></svg>
@@ -1585,9 +1585,10 @@ function editar(id) {
     m.remove(); guardarEj(ne);
   };
 }
-function iniciarClase(ok) { const ci = S.draft.bloques.findIndex(x => x.k === 'circuito'); if (ci >= 0 && !ok) { (S.draft.bloques[ci].cfg.ind ? elegirPersonas : editarParejas)(ci, () => iniciarClase(1)); return; }
+// las parejas del Circuito Selvático se arman recién cuando llega ese bloque (por si alguno llega tarde)
+function iniciarClase(ok) {
   const ei = S.draft.bloques.findIndex(x => x.k === 'esc10'); if (ei >= 0 && ok !== 2) { elegirPersonas(ei, () => iniciarClase(2)); return; } // siempre confirmar las parejas antes de arrancar
-  abrirLive(timeline(S.draft), 'Clase', `${FORMATOS[S.draft.formato] || ''} · Carga ${(CARGAS[S.draft.carga] || 'Normal').toLowerCase()}`, true); }
+  abrirLive(timeline(S.draft, 1), 'Clase', `${FORMATOS[S.draft.formato] || ''} · Carga ${(CARGAS[S.draft.carga] || 'Normal').toLowerCase()}`, true); }
 function editarPlan(p) { S.edPlan = { prev: S.draft }; S.draft = JSON.parse(JSON.stringify({ ...p, _id: null, _saved: false, _plan: p._id })); delete S.draft._id; S.draft.bloques.forEach(bl => bl.min = Math.round(durBloque(bl) / 60)); S.draft.dur = durTotal(S.draft.bloques); S.tab = 'clase'; render(); window.scrollTo(0, 0); }
 // ===== clase diferenciada: copia de una clase planificada para un alumno, con link que abre el timer =====
 function crearDif(p) { if (!ES_FB) { toast('Las clases diferenciadas se crean desde la versión de GitHub.'); return; }
@@ -1768,7 +1769,7 @@ $('#main').addEventListener('click', e => {
 
 /* ================= MODO CLASE (temporizador + voz) ================= */
 const live = { comboOn: true, comboEvery: 7, on: false, segs: [], i: 0, left: 0, run: false, anim: null, voice: true, tick: null, last: 0 };
-function timeline(d) {
+function timeline(d, pedir) {
   const T = [{ f: 'prep', s: 10, n: 'Preparados', blk: '', say: `Arrancamos. ${titulo(d.bloques[0])}.` }];
   d.bloques.forEach((bl, bix) => {
     const nxB = d.bloques[bix + 1]; const paB = paDe(bl); if (bix > 0 && paB > 0) T.push({ f: 'rest', s: paB, n: 'Pausa · prepararse para ' + titulo(bl), blk: titulo(bl), keep: 1 });
@@ -1778,6 +1779,7 @@ function timeline(d) {
       T.push({ f: 'work', s: R * 3 * 300 + (R - 1) * (c.rv ?? 60), rv: c.rv ?? 60, n: B, a: null, m: [], pares: bl.parejas, rondas: R, blk: B, sub: '', esc: '🔟 De ' + escR(bl) + ' · ' + G.map(x => `<b>${esc(x.g)}:</b> ${esc(x.n.join(' + '))}`).join(' · ') + (R > 1 ? ` · ${R} vueltas (máx. ${fmt(c.rv ?? 60)} de descanso entre vueltas)` : '') }); return; }
     if (k === 'esc10') { const G = []; bl.items.forEach(it => { const g = it.gr || ''; let x = G.find(z => z.g === g); if (!x) G.push(x = { g, it: [] }); x.it.push(it); });
       G.forEach((x, gi) => { const es = x.it.map(i => exById(i.id)).filter(Boolean); if (!es.length) return; T.push({ f: 'work', s: c.cap, crono: 1, n: es.map(e => e.n).join(' + '), a: es[es.length - 1].a, m: [], blk: B, sub: `${x.g} · de ${escR(bl)}`, say: `${x.g}. ${es.map(e => e.n).join(' más ')}. ${bl.inv ? 'De diez a uno' : 'De uno a diez'}.` }); if (gi < G.length - 1 && c.r) T.push({ f: 'rest', s: c.r, n: 'Cambio de estación', blk: B }); }); return; }
+    if (k === 'circuito' && pedir) { const e = exById(bl.items[0]?.id); if (!e) return; T.push({ f: 'work', s: durBloque(bl), n: e.n, a: null, m: [], blk: B, sub: c.ind ? 'Elegí quiénes lo hacen' : 'Armá las parejas', pedirPar: d.bloques.indexOf(bl) }); return; }
     if (k === 'circuito' && bl.parejas?.length) { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1, mx = Math.max(...bl.parejas.map(p => p.length));
       T.push({ f: 'work', s: R * mx * c.w + (R * mx - 1) * (c.r || 0), rv: c.r || 0, cambio: 1, ind: c.ind ? 1 : 0, n: e.n, a: null, m: [], pares: bl.parejas, rondas: R, blk: B, sub: '' }); return; }
     if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1, Q = c.ind ? 1 : 2; for (let v = 1; v <= R; v++) for (let q = 1; q <= Q; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: c.ind ? (R > 1 ? `Vuelta ${v} de ${R}` : '') : `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < Q) T.push({ f: 'rest', s: c.r, n: c.ind ? 'Preparación' : 'Cambio de pareja', blk: B, keep: 1 }); } return; }
@@ -1883,12 +1885,12 @@ function iniciarSeg() {
   $('#lv-name').textContent = s.f === 'work' ? (s.a ? s.n : '') : (s.next?.a ? 'Sigue: ' + s.next.n : s.f === 'rest' ? s.n : '');
   $('#lv-svg').style.display = live.anim ? '' : 'none';
   $('#lv-next').textContent = s.f === 'work' && s.next?.a ? 'Después: ' + s.next.n : '';
-  live.est = s.f === 'work' && s.est?.length ? 0 : -1; $('#lv-est').style.display = live.est >= 0 || (s.f === 'work' && s.crono) ? '' : 'none'; if (s.f === 'work' && s.crono) $('#lv-est').textContent = '✓ Terminaron la estación';
+  live.est = s.f === 'work' && s.est?.length ? 0 : -1; $('#lv-est').style.display = live.est >= 0 || (s.f === 'work' && (s.crono || s.pedirPar != null)) ? '' : 'none'; if (s.f === 'work' && s.crono) $('#lv-est').textContent = '✓ Terminaron la estación'; if (s.pedirPar != null) $('#lv-est').textContent = S.draft?.bloques[s.pedirPar]?.cfg.ind ? '👤 Elegir quiénes lo hacen' : '👥 Armar parejas';
   { const pw = s.f === 'work' ? s : live.segs.slice(0, live.i).reverse().find(x => x.f === 'work'); $('#lv-rep').style.display = pw && !pw.pares && !pw.crono && !pw.est?.length && s.f !== 'prep' ? '' : 'none'; }
   live.pm = s.f === 'work' && !!s.pares; $('#lv-par').style.display = live.pm ? '' : 'none'; setFase(s.f);
   if (live.pm) { live.pst = s.pares.map(p => ({ q: [...Array(s.rondas)].flatMap((_, r) => p.map(a => ({ a, r }))), i: 0, t0: 0 })); pintarPar(true); }
   if (s.f === 'work') { const prev = live.segs[live.i - 1]; const cambio = !prev || prev.blk !== s.blk; bell(1);
-    if (live.pm) hablar(`${s.blk}. Arrancan: ${s.pares.map(p => p[0]).join(', ')}.`); else if (live.est >= 0) { pintarEst(); hablar(`${cambio && s.blk ? s.blk + '. ' : ''}${s.sub}. Estación 1: ${s.est[0].n}.`); } else
+    if (s.pedirPar != null) { hablar(`${s.blk}. ${s.sub}.`); live.run = false; updPlay(); setTimeout(pedirParLive, 300); } else if (live.pm) hablar(`${s.blk}. Arrancan: ${s.pares.map(p => p[0]).join(', ')}.`); else if (live.est >= 0) { pintarEst(); hablar(`${cambio && s.blk ? s.blk + '. ' : ''}${s.sub}. Estación 1: ${s.est[0].n}.`); } else
     hablar(s.a ? `${cambio && s.blk ? s.blk + '. ' : ''}${s.n}.` : (s.sub || 'Tiempo')); }
   else if (s.f === 'rest') { if (live.segs[live.i - 1]?.f === 'work') bell(3); hablar(`${s.n}.${s.next?.a ? ' Sigue: ' + s.next.n : ''}`); }
   else hablar(s.say || 'Preparados');
@@ -1923,6 +1925,8 @@ function sigEst() { const s = live.segs[live.i]; if (!s?.est || live.est < 0) re
   if (live.est < s.est.length - 1) { live.est++; pintarEst(); const x = s.est[live.est]; hablar(`${x.n}.`); }
   else if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } else finLive(); }
 function pintarT() { const s = live.segs[live.i]; if (!s) return; $('#lv-time').textContent = s.f === 'work' && (s.pares || s.crono) ? mmss(s.s - live.left) : mmss(live.left); if (live.pm) pintarPar(); $('#lv-bar div').style.width = (100 * (1 - live.left / s.s)) + '%'; $('#lv-tot').textContent = 'Total ' + mmss(restante()); }
+function pedirParLive() { const s = live.segs[live.i], bi = s?.pedirPar, bl = S.draft?.bloques[bi]; if (!bl || !live.on) return;
+  (bl.cfg.ind ? elegirPersonas : editarParejas)(bi, () => { const T = timeline(S.draft), j = T.findIndex(x => x.pares && x.blk === s.blk); if (j < 0) return; live.segs = [...live.segs.slice(0, live.i), ...T.slice(j)]; iniciarSeg(); live.run = true; startTick(); updPlay(); }); }
 function startTick() { clearInterval(live.tick); live.last = Date.now(); live.tick = setInterval(() => {
   // reloj real: si la pantalla se apaga o la app se frena, al volver descuenta todo el tiempo que pasó
   const now = Date.now(), dt = Math.max(0, (now - live.last) / 1000); live.last = now; if (now - (live.sv || 0) > 2000) { live.sv = now; guardarLive(); pedirWL(); } if (!live.run) return;
@@ -1984,7 +1988,7 @@ function vTimer() {
 // toques rápidos en el modo clase (responde al apoyar el dedo, sin esperar el click)
 function tapLive(sel, fn) { const el = $(sel); let t = 0; el.addEventListener('pointerdown', e => { e.preventDefault(); const n = Date.now(); if (n - t < 250) return; t = n; el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 150); try { desbloquear(); } catch (x) {} fn(); }); el.addEventListener('click', e => e.preventDefault()); }
 $('#lv-play').onclick = null; tapLive('#lv-play', () => { if (live.i >= live.segs.length) return; live.run = !live.run; if (live.run) startTick(); updPlay(); });
-tapLive('#lv-est', () => { const s = live.segs[live.i]; if (s?.crono) { bell(1); if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } else finLive(); return; } sigEst(); }); tapLive('#lv-rep', () => { const s = live.segs[live.i]; if (!s) return;
+tapLive('#lv-est', () => { const s = live.segs[live.i]; if (s?.pedirPar != null) { pedirParLive(); return; } if (s?.crono) { bell(1); if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } else finLive(); return; } sigEst(); }); tapLive('#lv-rep', () => { const s = live.segs[live.i]; if (!s) return;
   if (s.f === 'work') { live.left = s.s; live.say10 = false; live.warned = false; bell(1); hablar('Repetimos: ' + (s.a ? s.n : s.sub || '')); pintarT(); return; }
   let j = live.i - 1; while (j >= 0 && live.segs[j].f !== 'work') j--; if (j < 0) return; const w = { ...live.segs[j] }, r = { f: 'rest', s: Math.min(s.s, 30), n: 'Descanso', blk: w.blk };
   live.segs.splice(live.i + 1, 0, w, r); live.segs.forEach((x, k) => { x.next = live.segs.slice(k + 1).find(y => y.f === 'work'); });
