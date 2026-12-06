@@ -106,6 +106,7 @@ button.delb{font-size:11px;padding:3px 8px;color:#ff6b6b;border-color:#e5383b66}
 #lv-bar{height:8px;background:rgba(0,0,0,.25);margin:auto 4px 10px;border-radius:6px;overflow:hidden}
 #lv-bar div{height:100%;background:#fff;width:0;transition:width .2s linear}
 .lc{display:flex;justify-content:center;align-items:center;gap:14px;padding:6px}
+#lv-hint{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;color:#fff;padding:9px 16px;border-radius:22px;font:700 15px system-ui;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}#lv-hint.on{opacity:1}
 .lc button{border:0;cursor:pointer;color:#fff;background:rgba(255,255,255,.18);width:56px;height:56px;border-radius:50%;font-size:22px}
 .lc button.big{width:84px;height:84px;font-size:32px;background:rgba(255,255,255,.92);color:#222}
 .presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -164,6 +165,7 @@ button.delb{font-size:11px;padding:3px 8px;color:#ff6b6b;border-color:#e5383b66}
     <button id="lv-big" aria-label="Pantalla grande" title="Pantalla grande">⛶</button>
     <button id="lv-close" aria-label="Cerrar">✕</button>
   </div>
+  <div id="lv-hint"></div>
 </div>
 
 <script>
@@ -1862,7 +1864,7 @@ function retomarLive() { let L; try { L = JSON.parse(localStorage.getItem('kb_li
     if (live.i >= live.segs.length) { finLive(); return; } if (live.pm) pintarPar(true); pintarT(); live.run = L.run; if (live.run) startTick(); updPlay(); pedirWL(); }; }
 function abrirLive(segs, titulo, cfgTxt, esClase) {
   live.esClase = !!esClase; live.segs = segs; live.i = 0; live.on = true; live.titulo = titulo || 'Clase'; live.cfg = cfgTxt || '';
-  $('#live').classList.add('on');
+  $('#live').classList.add('on'); try { if (!history.state?.live) history.pushState({ live: 1 }, ''); } catch (e) {}
   pedirWL();
   AC(); iniciarSeg(); live.run = true; startTick(); updPlay();
 }
@@ -1944,7 +1946,7 @@ function startTick() { clearInterval(live.tick); live.last = Date.now(); live.ti
 }, 100); }
 function updPlay() { $('#lv-play').textContent = live.run ? '⏸' : '▶'; }
 function finLive() { borrarLive(); live.run = false; setFase('end'); bell(3); $('#lv-ph').textContent = 'FIN'; $('#lv-round').textContent = ''; $('#lv-name').textContent = '¡Terminado! Buen trabajo.'; $('#lv-next').textContent = ''; $('#lv-time').textContent = '0:00'; $('#lv-tot').textContent = ''; live.anim = null; $('#lv-svg').style.display = 'none'; hablar('Terminado. Buen trabajo.'); clearInterval(live.tick); updPlay(); if (live.esClase && S.draft && !S.draft._saved) guardarClase();  if (S.difMode) marcarDifHecha(); }
-function cerrarLive() { borrarLive(); live.on = false; live.run = false; clearInterval(live.tick); $('#live').className = ''; try { tts?.stop().catch(() => {}); speechSynthesis?.cancel(); } catch (e) {} try { live.wl?.release(); } catch (e) {} if (S.edPlan) { cerrarPlan(); return; } if (S.draft?.tiempos) render(); }
+function cerrarLive() { borrarLive(); live.on = false; try { if (history.state?.live) history.back(); } catch (e) {} live.run = false; clearInterval(live.tick); $('#live').className = ''; try { tts?.stop().catch(() => {}); speechSynthesis?.cancel(); } catch (e) {} try { live.wl?.release(); } catch (e) {} if (S.edPlan) { cerrarPlan(); return; } if (S.draft?.tiempos) render(); }
 
 /* ================= TIMER DE ROUNDS ================= */
 const PRESETS = [
@@ -1991,10 +1993,14 @@ tapLive('#lv-est', () => { const s = live.segs[live.i]; if (s?.pedirPar != null)
   if (s.f === 'work') { live.left = s.s; live.say10 = false; live.warned = false; bell(1); hablar('Repetimos: ' + (s.a ? s.n : s.sub || '')); pintarT(); return; }
   let j = live.i - 1; while (j >= 0 && live.segs[j].f !== 'work') j--; if (j < 0) return; const w = { ...live.segs[j] }, r = { f: 'rest', s: Math.min(s.s, 30), n: 'Descanso', blk: w.blk };
   live.segs.splice(live.i + 1, 0, w, r); live.segs.forEach((x, k) => { x.next = live.segs.slice(k + 1).find(y => y.f === 'work'); });
-  toast('Se repite: ' + w.n); hablar('Repetimos: ' + w.n); $('#lv-name').textContent = 'Sigue: ' + w.n; $('#lv-round').textContent = 'Repetición'; live.anim = w.a || live.anim; live.left = Math.min(live.left, 10); pintarT(); }); $('#lv-par').addEventListener('pointerdown', ev => { const b = ev.target.closest('[data-ppok],[data-ppun]'); if (!b) return; ev.preventDefault(); if (b.dataset.ppok) marcarPar(+b.dataset.ppok); else marcarPar(+b.dataset.ppun, true); }); $('#lv-nxt').onclick = null; tapLive('#lv-nxt', () => { if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } });
-$('#lv-prev').onclick = null; tapLive('#lv-prev', () => { if (live.i > 0) { live.i--; iniciarSeg(); if (live.run) startTick(); } });
+  toast('Se repite: ' + w.n); hablar('Repetimos: ' + w.n); $('#lv-name').textContent = 'Sigue: ' + w.n; $('#lv-round').textContent = 'Repetición'; live.anim = w.a || live.anim; live.left = Math.min(live.left, 10); pintarT(); }); $('#lv-par').addEventListener('pointerdown', ev => { const b = ev.target.closest('[data-ppok],[data-ppun]'); if (!b) return; ev.preventDefault(); if (b.dataset.ppok) marcarPar(+b.dataset.ppok); else marcarPar(+b.dataset.ppun, true); }); $('#lv-nxt').onclick = null; // protección: ⏮ ⏭ ✕ hay que tocarlos dos veces seguidas, y el botón atrás del celular no saca de la clase
+function avisoLive(t) { const h = $('#lv-hint'); h.textContent = t; h.classList.add('on'); clearTimeout(avisoLive._t); avisoLive._t = setTimeout(() => h.classList.remove('on'), 2500); }
+function dobleToque(k, msg, fn) { const n = Date.now(); if (live.cf === k && n - live.cfT < 2500) { live.cf = null; $('#lv-hint').classList.remove('on'); fn(); return; } live.cf = k; live.cfT = n; avisoLive(msg); }
+window.addEventListener('popstate', () => { if (!live.on) return; try { history.pushState({ live: 1 }, ''); } catch (e) {} avisoLive('Para salir tocá ✕ dos veces'); });
+tapLive('#lv-nxt', () => dobleToque('nxt', 'Tocá ⏭ otra vez para saltar', () => { if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } }));
+$('#lv-prev').onclick = null; tapLive('#lv-prev', () => dobleToque('prev', 'Tocá ⏮ otra vez para volver atrás', () => { if (live.i > 0) { live.i--; iniciarSeg(); if (live.run) startTick(); } }));
 $('#lv-voice').onclick = () => { live.voice = !live.voice; $('#lv-voice').textContent = live.voice ? '🔊' : '🔇'; if (!live.voice) { try { tts?.stop().catch(() => {}); speechSynthesis?.cancel(); } catch (e) {} } };
-$('#lv-close').onclick = null; tapLive('#lv-close', () => { if (live.big) { live.big = false; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} } cerrarLive(); });
+$('#lv-close').onclick = null; tapLive('#lv-close', () => { const salir = () => { if (live.big) { live.big = false; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} } cerrarLive(); }; if (live.fase === 'end' || live.i >= live.segs.length) salir(); else dobleToque('close', 'Tocá ✕ otra vez para salir de la clase', salir); });
 tapLive('#lv-big', () => { live.big = !live.big; live.ctl = false; try { if (live.big) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} setFase(live.fase || 'prep'); });
 // en pantalla grande, tocar la pantalla muestra/oculta los controles
 $('#live').addEventListener('pointerdown', e => { if (!live.big || e.target.closest('.lc')) return; live.ctl = !live.ctl; setFase(live.fase); clearTimeout(live.ctlT); if (live.ctl) live.ctlT = setTimeout(() => { live.ctl = false; setFase(live.fase); }, 5000); });
