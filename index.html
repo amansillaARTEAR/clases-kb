@@ -1106,8 +1106,8 @@ function resumenMes(mesK) {
   const mk = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); };
   const cs = S.clases.filter(c => mk(c.fecha) === mesK && (S.alTodos || enGrupo(c))), ca = cs.filter(c => Array.isArray(c.presentes));
   const [y, m] = mesK.split('-').map(Number), nom = (t => t[0].toUpperCase() + t.slice(1))(new Date(y, m - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }));
-  const asis = (S.alumnos || []).map(a => [a, ca.filter(c => c.presentes.includes(a)).length]).sort((p, q) => q[1] - p[1]);
-  const prom = ca.length ? (ca.reduce((t, c) => t + c.presentes.length, 0) / ca.length).toFixed(1) : '—';
+  const asis = (S.alumnos || []).filter(a => !esProfe(a)).map(a => [a, ca.filter(c => c.presentes.includes(a)).length]).sort((p, q) => q[1] - p[1]);
+  const prom = ca.length ? (ca.reduce((t, c) => t + c.presentes.filter(a => !esProfe(a)).length, 0) / ca.length).toFixed(1) : '—';
   const cnt = {}; cs.forEach(c => (c.ids || []).forEach(id => { const e = exById(id); if (e && ['fis', 'core', 'tec', 'pel'].includes(e.b) && !/guanteo|_libre/.test(id)) cnt[id] = (cnt[id] || 0) + 1; }));
   const top = Object.entries(cnt).sort((p, q) => q[1] - p[1]).slice(0, 5).map(([id, n]) => `${exById(id)?.n || id} (${n})`);
   const sens = Object.keys(SENS).map(k => [k, cs.filter(c => c.sens === k).length]).filter(x => x[1]);
