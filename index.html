@@ -727,8 +727,10 @@ function ponerFisico(nuevos) { const B = S.draft.bloques, esF = x => (x.b === 'f
   const antes = B.slice(0, pos).filter(x => !esF(x)).length; S.draft.bloques = B.filter(x => !esF(x)); S.draft.bloques.splice(antes, 0, ...nuevos); recalcular(); }
 // circuito por grupo muscular: tren superior, tren inferior y core, 4 ejercicios de 20" con 5" de descanso, alternando ejercicios entre clases
 function bloquesGrupos() { const uso = usoReciente(), excl = new Set(), esq = { w: 20, r: 5, vueltas: 3 };
-  const mk = (b, ps, fk) => conU(() => ps.map(p => elegir(b, p, excl, uso, fk)).filter(Boolean).map(x => ({ id: x.id, b, f: fk ?? null })));
-  return [{ b: 'fis', t: '💪 3 x 4', k: 'circ', g: 'grp', cfg: { w: 20, r: 5, vueltas: 3, rv: 60 }, items: [...mk('fis', ['sg:empuje', 'sg:traccion', 'sg:hombros', 'sg:traccion'], 'sup'), ...mk('fis', ['sg:rodilla', 'sg:cadera', 'sg:saltos', 'sg:rodilla'], 'inf'), ...mk('core', ['sg:abdominales', 'sg:planchas', 'sg:rotacion', 'sg:lateral'])] }]; }
+  const mk = (b, ps, fk) => ps.map(p => elegir(b, p, excl, uso, fk)).filter(Boolean).map(x => ({ id: x.id, b, f: fk ?? null }));
+  // van rotando por estaciones: cada material se reparte entre las 12 estaciones (ej. un solo juego de anillas = una sola estación con anillas)
+  S._est = 1; let items; try { items = conU(() => [...mk('fis', ['sg:empuje', 'sg:traccion', 'sg:hombros', 'sg:traccion'], 'sup'), ...mk('fis', ['sg:rodilla', 'sg:cadera', 'sg:saltos', 'sg:rodilla'], 'inf'), ...mk('core', ['sg:abdominales', 'sg:planchas', 'sg:rotacion', 'sg:lateral'])]); } finally { S._est = 0; }
+  return [{ b: 'fis', t: '💪 3 x 4', k: 'circ', g: 'grp', cfg: { w: 20, r: 5, vueltas: 3, rv: 60 }, items }]; }
 // circuito predefinido: si la clase está vacía, se generan también los demás bloques
 // equilibrio: si la parte física es exigente, la entrada en calor es suave
 function fisicoDuro(B) { const F = B.filter(b => (b.b === 'fis' || b.b === 'core') && b.k !== 'pausa');
@@ -804,7 +806,7 @@ const zonaCuerpo = e => { const t = NRM(e.n + ' ' + (e.d || '')), n = NRM(e.n); 
 const ordCuerpo = (x, y) => zonaCuerpo(x) - zonaCuerpo(y) || x.n.localeCompare(y.n, 'es');
 function candidatos(b, excl, fk) {
   const on = matOn(), f = FILT[fk] || (() => true);
-  const N = ['fis', 'core'].includes(b) ? d10Gente() : 1;
+  const N = ['fis', 'core'].includes(b) && !S._est ? d10Gente() : 1; // en el 3 x 4 van rotando por estaciones: alcanza con 1 por estación
   return (S.banco || []).filter(e => e.on !== false && !e.est && e.b === b && enSede(e) && !excl.has(e.id) && !evitado(e) && (e.m || []).every(m => on.has(m) && cantMat(m) >= N) && f(e));
 }
 const NIVELES = { 1: 'Básico', 2: 'Intermedio', 3: 'Avanzado' };
@@ -1023,7 +1025,7 @@ function cambiar(bi, ii) {
   const excl = new Set(S.draft.bloques.flatMap(b => b.items.map(x => x.id)));
   const ib = it.b || bl.b, ifk = it.f !== undefined ? it.f : bl.f;
   let ub = null; if (bl.k === 'circ') { ub = {}; bl.items.forEach((o, j) => { if (j !== ii) (exById(o.id)?.m || []).forEach(m => ub[m] = (ub[m] || 0) + 1); }); }
-  let x = elegir(ib, ex?.p, excl, uso, ifk, ub);
+  S._est = bl.g === 'grp' ? 1 : 0; let x; try { x = elegir(ib, ex?.p, excl, uso, ifk, ub); } finally { S._est = 0; }
     if (!x) { toast('No hay otro ejercicio disponible para cambiar.'); return; }
   bl.items[ii] = { ...x, b: ib, f: ifk, rounds: it.rounds, ...(it.reps ? { reps: it.reps } : {}), ...(it.gr ? { gr: it.gr } : {}) };
   saveDraftLocal(); render();
