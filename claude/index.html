@@ -514,7 +514,7 @@ const ANIM = {
 const ANIM_NAMES = Object.keys(ANIM);
 const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2;
 function poseAt(an, time) {
-  const n = an.k.length, cyc = n * an.s, t = (time % cyc) / an.s, i = Math.floor(t), f = ease(t - i);
+  const n = an.k.length, cyc = n * an.s, t = (((time % cyc) + cyc) % cyc) / an.s, i = Math.floor(t), f = ease(t - i);
   const a = PO[an.k[i]], b = PO[an.k[(i + 1) % n]];
   return a.map((p, j) => [p[0] + (b[j][0] - p[0]) * f, p[1] + (b[j][1] - p[1]) * f]);
 }
@@ -584,7 +584,8 @@ const vis = new Set();
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)));
 function animEl(key, e) { return `<svg viewBox="0 -12 100 112" data-anim="${key}"${e ? ` data-m="${(e.m || []).join(' ')}"${e.iso ? ` data-hold="${(e.hp ?? 1) + 1}"` : ''}` : ''}></svg>`; }
 const svgArgs = s => [s.dataset.m !== undefined ? s.dataset.m.split(' ').filter(Boolean) : undefined, +s.dataset.hold || 0];
-function hookAnims(root = document) { root.querySelectorAll('svg[data-anim]').forEach(s => { if (!s._h) { s._h = 1; s._o = ((ANIM[s.dataset.anim] || ANIM.shadow).s) * (1 + Math.random() * .5); s.innerHTML = figSvg(s.dataset.anim, s._o, ...svgArgs(s)); io.observe(s); } }); }
+// una miniatura con error nunca debe cortar el resto de la pantalla (antes dejaba ventanas sin responder)
+function hookAnims(root = document) { root.querySelectorAll('svg[data-anim]').forEach(s => { if (!s._h) { s._h = 1; try { s._o = ((ANIM[s.dataset.anim] || ANIM.shadow).s) * (1 + Math.random() * .5); s.innerHTML = figSvg(s.dataset.anim, s._o, ...svgArgs(s)); io.observe(s); } catch (e) { console.error(e); } } }); }
 let lastF = 0;
 // respaldo: además del IntersectionObserver, revisar qué miniaturas están en pantalla
 setInterval(() => { if (live.on) return; const H = window.innerHeight; document.querySelectorAll('svg[data-anim]').forEach(s => { const r = s.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && r.width > 0) vis.add(s); else vis.delete(s); }); }, 400);
@@ -601,7 +602,7 @@ setInterval(() => { if (live.on) return; const H = window.innerHeight; document.
 function frame(ts) { try {
   if (ts - lastF > 33) { lastF = ts; const t = ts / 1000;
     // con una ventana abierta solo se animan sus miniaturas (las de atrás no se ven y cargan el celular)
-    if (!live.on) { const ms = document.querySelectorAll('.modal'), top = ms.length ? ms[ms.length - 1] : null; if (!top || !window._kbTap) vis.forEach(s => { if (!s.isConnected) { vis.delete(s); return; } if (top && !top.contains(s)) return; s.innerHTML = figSvg(s.dataset.anim, t + (s._o || 0), ...svgArgs(s)); }); }
+    if (!live.on) { const ms = document.querySelectorAll('.modal'), top = ms.length ? ms[ms.length - 1] : null; if (!top || !window._kbTap) vis.forEach(s => { if (!s.isConnected) { vis.delete(s); return; } if (top && !top.contains(s)) return; try { s.innerHTML = figSvg(s.dataset.anim, t + (s._o || 0), ...svgArgs(s)); } catch (e) {} }); }
     if (live.on && live.anim) $('#lv-svg').innerHTML = figSvg(live.anim, t, live.animM, live.animH);
   } } catch (e) { console.error(e); }
 }
