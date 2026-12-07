@@ -1025,10 +1025,19 @@ function cambiar(bi, ii) {
   const excl = new Set(S.draft.bloques.flatMap(b => b.items.map(x => x.id)));
   const ib = it.b || bl.b, ifk = it.f !== undefined ? it.f : bl.f;
   let ub = null; if (bl.k === 'circ') { ub = {}; bl.items.forEach((o, j) => { if (j !== ii) (exById(o.id)?.m || []).forEach(m => ub[m] = (ub[m] || 0) + 1); }); }
-  S._est = bl.g === 'grp' ? 1 : 0; let x; try { x = elegir(ib, ex?.p, excl, uso, ifk, ub); } finally { S._est = 0; }
-    if (!x) { toast('No hay otro ejercicio disponible para cambiar.'); return; }
-  bl.items[ii] = { ...x, b: ib, f: ifk, rounds: it.rounds, ...(it.reps ? { reps: it.reps } : {}), ...(it.gr ? { gr: it.gr } : {}) };
-  saveDraftLocal(); render();
+  const poner = x => { bl.items[ii] = { id: x.id, b: ib, f: ifk, rounds: it.rounds, ...(it.reps ? { reps: it.reps } : {}), ...(it.gr ? { gr: it.gr } : {}) }; saveDraftLocal(); render(); };
+  const azar = () => { S._est = bl.g === 'grp' ? 1 : 0; let x; try { x = elegir(ib, ex?.p, excl, uso, ifk, ub); } finally { S._est = 0; } return x; };
+  S._est = bl.g === 'grp' ? 1 : 0; let L; try { L = candidatos(ib, excl, ifk); } finally { S._est = 0; }
+  const sg = ex ? subg(ex) : null, pr = e => (sg && subg(e) === sg ? 0 : e.p === ex?.p ? 1 : 2);
+  L.sort((x, y) => pr(x) - pr(y) || x.n.localeCompare(y.n));
+  if (!L.length) { toast('No hay otro ejercicio disponible para cambiar.'); return; }
+  const m = modal(`<h3 style="margin-top:0">Cambiar ${esc(ex?.n || 'ejercicio')} por…</h3><div class="row" style="gap:8px;margin-bottom:8px"><input id="cb-q" placeholder="Buscar ejercicio…" style="flex:1;min-width:0"><button class="btn" id="cb-az">🎲 Al azar</button></div>
+    <div id="cb-l" style="max-height:55vh;overflow:auto">${L.map(e => `<div class="ag" data-cbid="${esc(e.id)}" data-n="${esc(NRM(e.n + ' ' + (sgLbl(e) || PATR[e.b]?.[e.p] || '')))}" style="display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);cursor:pointer"><div class="agth" style="width:44px;height:44px;background:#151519;border-radius:8px;overflow:hidden">${animEl(e.a, e)}</div><div style="min-width:0">${esc(e.n)}<span style="font-size:11px;font-weight:700;color:#f4c430"> · ${esc(sgLbl(e) || PATR[e.b]?.[e.p] || '')}</span></div></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="cb-x">Cancelar</button></div>`);
+  m.querySelector('#cb-q').oninput = ev => { const q = NRM(ev.target.value); m.querySelectorAll('.ag').forEach(x => x.style.display = x.dataset.n.includes(q) ? 'grid' : 'none'); };
+  m.querySelector('#cb-l').onclick = ev => { const r = ev.target.closest('[data-cbid]'); if (!r) return; m.remove(); poner(exById(r.dataset.cbid)); };
+  m.querySelector('#cb-az').onclick = () => { const x = azar(); if (!x) { toast('No hay otro ejercicio disponible para cambiar.'); return; } m.remove(); poner(x); };
+  m.querySelector('#cb-x').onclick = () => m.remove(); hookAnims(m);
 }
 const titulo = bl => (bl.t === 'Bolsa / foco / paos' ? 'Bolsa | Foco & Paos' : bl.t === '🏆 Competidores' ? '🏆 Competencia' : bl.t) || BLOQ[bl.b] || '';
 function cfgEdit(bl, bi) {
