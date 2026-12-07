@@ -588,9 +588,20 @@ function hookAnims(root = document) { root.querySelectorAll('svg[data-anim]').fo
 let lastF = 0;
 // respaldo: además del IntersectionObserver, revisar qué miniaturas están en pantalla
 setInterval(() => { if (live.on) return; const H = window.innerHeight; document.querySelectorAll('svg[data-anim]').forEach(s => { const r = s.getBoundingClientRect(); if (r.bottom > 0 && r.top < H && r.width > 0) vis.add(s); else vis.delete(s); }); }, 400);
+// respaldo de toques: en algunos celulares el navegador se pierde el click de un botón (más si la pantalla está ocupada animando).
+// Si el dedo bajó y subió sobre el mismo botón sin moverse y el click no llegó, lo disparamos nosotros.
+(() => { let d = null; window._kbTap = 0;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('button'); d = b && !b.closest('#live') && e.pointerType !== 'mouse' ? { b, x: e.clientX, y: e.clientY, t: Date.now() } : null; if (d) window._kbTap = 1; }, { capture: true, passive: true });
+  document.addEventListener('pointercancel', () => { d = null; window._kbTap = 0; }, { capture: true, passive: true });
+  document.addEventListener('pointerup', e => { window._kbTap = 0; const o = d; d = null; if (!o) return; const b = e.target.closest('button');
+    if (b !== o.b || Math.hypot(e.clientX - o.x, e.clientY - o.y) > 12 || Date.now() - o.t > 900) return;
+    let ok = false; const f = () => { ok = true; }; b.addEventListener('click', f, { once: true, capture: true });
+    setTimeout(() => { b.removeEventListener('click', f, { capture: true }); if (!ok && b.isConnected && !b.disabled) b.click(); }, 350); }, { capture: true, passive: true });
+})();
 function frame(ts) { try {
   if (ts - lastF > 33) { lastF = ts; const t = ts / 1000;
-    if (!live.on) vis.forEach(s => { if (!s.isConnected) { vis.delete(s); return; } s.innerHTML = figSvg(s.dataset.anim, t + (s._o || 0), ...svgArgs(s)); });
+    // con una ventana abierta solo se animan sus miniaturas (las de atrás no se ven y cargan el celular)
+    if (!live.on) { const ms = document.querySelectorAll('.modal'), top = ms.length ? ms[ms.length - 1] : null; if (!top || !window._kbTap) vis.forEach(s => { if (!s.isConnected) { vis.delete(s); return; } if (top && !top.contains(s)) return; s.innerHTML = figSvg(s.dataset.anim, t + (s._o || 0), ...svgArgs(s)); }); }
     if (live.on && live.anim) $('#lv-svg').innerHTML = figSvg(live.anim, t, live.animM, live.animH);
   } } catch (e) { console.error(e); }
 }
