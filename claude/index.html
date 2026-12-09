@@ -1241,7 +1241,7 @@ function vClase() {
   { const mc = matsCircuito(d); if (mc.length) h += `<div class="sugbox" style="margin:0 0 8px"><span style="font-size:20px">🧰</span><div style="flex:1;min-width:0;line-height:1.35"><b>Materiales del circuito</b><br>${mc.map(m => esc(matName(m))).join(' · ')}</div></div>`; }
   h += `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><div><b>Clase</b>${FORMATOS[d.formato] ? ' · ' + FORMATOS[d.formato] : d.manual ? ' · Armada a mano' : ''} · Carga ${(CARGAS[d.carga] || 'Normal').toLowerCase()} · ≈ ${d.dur} min<div class="note" style="padding:2px 0 0">${FORM_DESC[d.formato] || ''}</div></div>
     <div class="row" style="align-items:flex-end;gap:8px"><div class="stp"><small>Alumnos</small><div><button data-al="-1" aria-label="Menos">−</button><span>${d.alumnos || 0}</span><button data-al="1" aria-label="Más">+</button></div></div>
-    <a class="btn" href="https://wa.me/?text=${encodeURIComponent(textoClase(d))}" target="_blank" rel="noopener" title="Compartir por WhatsApp" aria-label="WhatsApp" style="text-decoration:none;background:#1f7a3f;border-color:#1f7a3f;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;padding:0;border-radius:14px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.58-.48-.5-.66-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.23-9.43 9.43-9.43a9.37 9.37 0 0 1 9.42 9.44c0 5.2-4.23 9.42-9.44 9.42zm8.02-17.45A11.27 11.27 0 0 0 12.05.75C5.8.75.72 5.83.72 12.08c0 2 .52 3.95 1.52 5.67L.62 23.25l5.63-1.48a11.3 11.3 0 0 0 5.8 1.48c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.31-8.01z"/></svg></a><button class="btn" id="b-copy" title="Copiar texto" aria-label="Copiar" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;padding:0;border-radius:14px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+    <button class="btn" id="b-post" title="Post para Instagram" aria-label="Instagram" style="width:34px;height:28px;padding:0;border-radius:14px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);border-color:#bc1888">📸</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(textoClase(d))}" target="_blank" rel="noopener" title="Compartir por WhatsApp" aria-label="WhatsApp" style="text-decoration:none;background:#1f7a3f;border-color:#1f7a3f;display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;padding:0;border-radius:14px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.58-.48-.5-.66-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.23-9.43 9.43-9.43a9.37 9.37 0 0 1 9.42 9.44c0 5.2-4.23 9.42-9.44 9.42zm8.02-17.45A11.27 11.27 0 0 0 12.05.75C5.8.75.72 5.83.72 12.08c0 2 .52 3.95 1.52 5.67L.62 23.25l5.63-1.48a11.3 11.3 0 0 0 5.8 1.48c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.31-8.01z"/></svg></a><button class="btn" id="b-copy" title="Copiar texto" aria-label="Copiar" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:28px;padding:0;border-radius:14px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
     <div class="row" style="margin-top:8px">${S.edPlan ? '' : '<button class="btn" id="b-live">▶ Modo clase</button>'}${S.edPlan ? '' : '<button class="btn" id="b-clear">🗑 Limpiar</button>'}<button class="btn pri" id="b-gplan" ${d._saved ? 'disabled' : ''}>${S.edPlan?.dif ? '📤 Guardar y compartir' : d._saved ? 'Dada ✓' : d._plan ? 'Guardar cambios' : 'Guardar clase'}</button></div></div>`;
   // sacar de la clase los ejercicios que ya no existen (si no, siguen sumando tiempo sin verse)
   if ((S.banco || []).length > 20) { let q = 0; d.bloques.forEach(bl => { const n0 = bl.items.length; bl.items = bl.items.filter(it => exById(it.id)); q += n0 - bl.items.length; }); if (q) { d.bloques.forEach(bl => bl.min = Math.round(durBloque(bl) / 60)); d.dur = durTotal(d.bloques); saveDraftLocal(); } }
@@ -1283,6 +1283,124 @@ function editarEvitar() {
 function emoBloque(bl) { const t = NRM(titulo(bl));
   for (const [re, em] of [[/articular|movilidad/, '🔄'], [/soga/, '🪢'], [/calor/, '🔥'], [/superior/, '💪'], [/inferior/, '🦵'], [/core/, '🎯'], [/tabata/, '⏱️'], [/isometr/, '🧊'], [/circuito|combinado|final/, '🔁'], [/estira|calma/, '🧘'], [/equip/, '🧤'], [/preparacion/, '⏳'], [/tecnica/, '🥋'], [/guante/, '🥊'], [/bolsa|foco|paos/, '🎯'], [/selvat/, '🌴'], [/peleador|competidor/, '🏆'], [/diferenciado/, '✨']]) if (re.test(t)) return em;
   return { fis: '💪', core: '🎯', tec: '🥋', cal: '🔥', calma: '🧘' }[bl.b] || '▶️'; }
+/* ================= POST PARA INSTAGRAM ================= */
+// arma placas (carrusel 1080x1350) y el texto del post a partir de una clase; no publica nada solo
+const IG_DEF = { user: '', cta: 'Clase de prueba gratis 🥊 Escribime por privado y vení a probar.', tags: '' };
+function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
+function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
+const IG_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+function igLugar(d) { const [sd, h] = grupoDe(d), so = sedes().find(x => x.id === sd) || sedeAct(), ho = (so.horarios || []).find(x => x.id === h);
+  const hs = (ho ? [ho] : so.horarios || []).map(x => `${(x.dias || []).map(k => IG_DIAS[k]).join(' y ')} ${x.hora || ''} hs`.trim());
+  return { sede: so.n && so.n !== 'Mi gimnasio' ? so.n : '', hs }; }
+const igEsFis = bl => bl.k !== 'pausa' && bl.items.length && (bl.b === 'fis' || bl.b === 'core' || bl.b === 'pel' || ['circ', 'circuito', 'emom', 'esc10'].includes(bl.k));
+const igOculto = bl => bl.k === 'pausa' || !bl.items.length || /articular|equip|prepara/.test(NRM(titulo(bl)));
+// ejercicios de un bloque como { n, e, dosis } (en el circuito por estaciones son las estaciones)
+function igItems(bl) {
+  if (bl.k === 'circuito') return (exById(bl.items[0]?.id)?.est || []).map(x => ({ n: x.n, d: x.x || '' }));
+  return bl.items.map(it => { const e = exById(it.id); return { n: e?.n || it.n || it.id, e, d: bl.k === 'emom' ? `x ${it.reps || 10}` : '' }; });
+}
+const igLimpio = s => String(s || '').replace(/[*_]/g, '').trim();
+function igTexto(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques || []).filter(bl => !igOculto(bl)), L = [];
+  L.push(`🔥 Entrenamiento del día${lu.sede ? ' en ' + lu.sede : ''} 🥊`, '');
+  B.filter(igEsFis).forEach(bl => { L.push(`${emoBloque(bl)} ${igLimpio(titulo(bl))}: ${cfgTxt(bl)}`); igItems(bl).forEach(x => L.push(`▪️ ${x.n}${x.d ? ' (' + x.d + ')' : ''}`)); L.push(''); });
+  const resto = B.filter(bl => !igEsFis(bl)).map(bl => `${emoBloque(bl)} ${igLimpio(titulo(bl))}`);
+  if (resto.length) { L.push('Y además: ' + resto.join(' · '), ''); }
+  L.push('¿Te animás a hacerlo? Guardalo 📌 y mandáselo a quien entrena con vos 💥', '');
+  if (c.cta) L.push(c.cta);
+  if (lu.sede || lu.hs.length) L.push(`📍 ${[lu.sede, lu.hs.join(' · ')].filter(Boolean).join(' · ')}`);
+  if (c.user) L.push(`📲 @${c.user.replace(/^@/, '')}`);
+  const T = new Set(['#kickboxing', '#muaythai', '#entrenamiento', '#artesmarciales', '#entrenamientofuncional', '#fitness']);
+  if (B.some(bl => bl.b === 'core')) T.add('#core');
+  if (B.some(bl => ['circ', 'circuito', 'esc10'].includes(bl.k) || bl.b === 'fis')) T.add('#circuito');
+  if (B.some(bl => bl.b === 'tec')) T.add('#tecnica');
+  if (B.some(bl => /guante|sparring/.test(NRM(titulo(bl))))) T.add('#sparring');
+  (c.tags || '').split(/[\s,]+/).filter(Boolean).forEach(t => T.add('#' + t.replace(/^#+/, '')));
+  L.push('', [...T].join(' '));
+  return L.join('\n');
+}
+function igGrabar(d) { const B = (d.bloques || []).filter(bl => !igOculto(bl)), out = [];
+  const f = B.find(igEsFis), x = f && igItems(f)[0]; if (x) out.push(`10 a 15 segundos de <b>${esc(x.n)}</b>, de costado y con el celular en horizontal o apoyado.`);
+  if (B.some(bl => bl.b === 'tec')) out.push('La combinación de <b>técnica</b> hecha por vos, lenta y después a velocidad real.');
+  if (B.some(bl => /bolsa|paos|foco/.test(NRM(titulo(bl))))) out.push('El último round de <b>bolsa o paos</b>: es el momento con más energía.');
+  out.push('Un plano general de la clase (5 segundos) para usar de fondo en historias.');
+  return out; }
+// --- dibujo de placas ---
+const IG_W = 1080, IG_H = 1350, IG_F = '"Helvetica Neue", Arial, sans-serif';
+function igWrap(x, t, mw) { const out = []; String(t).split('\n').forEach(par => { let l = ''; par.split(' ').forEach(w => { const p = l ? l + ' ' + w : w; if (x.measureText(p).width > mw && l) { out.push(l); l = w; } else l = p; }); out.push(l); }); return out; }
+function igImg(svg) { return new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }); }
+async function igFig(e) { try { const a = ANIM[e.a] ? e.a : 'shadow', s = (ANIM[a].s || 1);
+  return await igImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 112" width="400" height="448">${figSvg(a, s, e.m || [], e.iso ? (e.hp ?? 1) + 1 : 0)}</svg>`); } catch (x) { return null; } }
+function igBase(x, n, tot, c) { x.fillStyle = '#121214'; x.fillRect(0, 0, IG_W, IG_H); x.fillStyle = '#e5383b'; x.fillRect(0, 0, IG_W, 14);
+  x.fillStyle = '#9a9aa3'; x.font = `500 30px ${IG_F}`; x.textAlign = 'left'; x.fillText(c.user ? '@' + c.user.replace(/^@/, '') : '', 70, IG_H - 60);
+  x.textAlign = 'right'; x.fillText(`${n} / ${tot}`, IG_W - 70, IG_H - 60); x.textAlign = 'left'; }
+function igRRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+async function igPlacas(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques || []).filter(bl => !igOculto(bl)), P = [];
+  P.push({ t: 'tapa' });
+  B.filter(igEsFis).forEach(bl => { const I = igItems(bl); for (let k = 0; k < I.length; k += 6) P.push({ t: 'ej', bl, I: I.slice(k, k + 6), parte: I.length > 6 ? `${k / 6 + 1}/${Math.ceil(I.length / 6)}` : '' }); });
+  P.push({ t: 'cta' });
+  const out = [];
+  for (let n = 0; n < P.length; n++) { const p = P[n], cv = document.createElement('canvas'); cv.width = IG_W; cv.height = IG_H; const x = cv.getContext('2d'); igBase(x, n + 1, P.length, c);
+    if (p.t === 'tapa') {
+      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText(lu.sede ? lu.sede.toUpperCase() : 'KICK BOXING · MUAY THAI', 70, 160);
+      x.fillStyle = '#f2f2f2'; let fs = 128; do { x.font = `900 ${fs}px ${IG_F}`; fs -= 4; } while (x.measureText('ENTRENAMIENTO').width > IG_W - 132 && fs > 60); x.fillText('ENTRENAMIENTO', 66, 310); x.fillText('DEL DÍA', 66, 440);
+      x.fillStyle = '#9a9aa3'; x.font = `500 40px ${IG_F}`; x.fillText(new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }), 70, 510);
+      let y = 640; x.font = `600 46px ${IG_F}`; B.slice(0, 8).forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - 58, IG_W - 120, 84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(`${emoBloque(bl)}  ${igLimpio(titulo(bl))}`, 90, y); y += 100; });
+      x.fillStyle = '#e5383b'; x.font = `700 38px ${IG_F}`; x.textAlign = 'right'; x.fillText('Deslizá ➜', IG_W - 70, IG_H - 130); x.textAlign = 'left';
+    } else if (p.t === 'ej') {
+      x.fillStyle = '#f2f2f2'; x.font = `800 64px ${IG_F}`; x.fillText(`${emoBloque(p.bl)} ${igLimpio(titulo(p.bl))}${p.parte ? ' (' + p.parte + ')' : ''}`.slice(0, 34), 70, 130);
+      x.fillStyle = '#e5383b'; x.font = `600 34px ${IG_F}`; igWrap(x, cfgTxt(p.bl), IG_W - 140).slice(0, 2).forEach((l, i) => x.fillText(l, 70, 190 + i * 44));
+      const cols = 2, gw = (IG_W - 140 - 30) / cols, rows = Math.ceil(p.I.length / cols), gh = Math.min(330, (IG_H - 300 - 130 - (rows - 1) * 24) / Math.max(rows, 1));
+      for (let i = 0; i < p.I.length; i++) { const it = p.I[i], X = 70 + (i % cols) * (gw + 30), Y = 290 + Math.floor(i / cols) * (gh + 24);
+        x.fillStyle = '#1c1c20'; igRRect(x, X, Y, gw, gh, 26); x.fill();
+        const fh = it.e ? gh - 96 : 0; if (it.e) { const im = await igFig(it.e); if (im) { const fw = fh * 100 / 112; x.drawImage(im, X + (gw - fw) / 2, Y + 14, fw, fh); } }
+        x.fillStyle = '#e5383b'; x.font = `800 30px ${IG_F}`; x.fillText(String(i + 1 + (p.parte ? (+p.parte.split('/')[0] - 1) * 6 : 0)), X + 22, Y + 44);
+        x.fillStyle = '#f2f2f2'; x.font = `700 ${it.e ? 32 : 40}px ${IG_F}`; x.textAlign = 'center'; const ls = igWrap(x, it.n, gw - 40).slice(0, it.e ? 2 : 4);
+        const y0 = it.e ? Y + fh + 46 : Y + gh / 2 - (ls.length - 1) * 24 + 12; ls.forEach((l, j) => x.fillText(l, X + gw / 2, y0 + j * 40));
+        if (it.d) { x.fillStyle = '#9a9aa3'; x.font = `500 26px ${IG_F}`; x.fillText(it.d, X + gw / 2, y0 + ls.length * 40); } x.textAlign = 'left'; }
+    } else {
+      x.fillStyle = '#f2f2f2'; x.font = `900 120px ${IG_F}`; x.fillText('¿TE', 66, 330); x.fillText('SUMÁS?', 66, 460);
+      x.fillStyle = '#e5383b'; x.fillRect(70, 510, 160, 10);
+      x.fillStyle = '#f2f2f2'; x.font = `600 50px ${IG_F}`; let y = 620; igWrap(x, c.cta || IG_DEF.cta, IG_W - 140).slice(0, 4).forEach(l => { x.fillText(l, 70, y); y += 66; });
+      y += 40; x.fillStyle = '#9a9aa3'; x.font = `500 42px ${IG_F}`; if (lu.sede) { x.fillText('📍 ' + lu.sede, 70, y); y += 64; } lu.hs.slice(0, 3).forEach(h => { x.fillText('🕗 ' + h, 70, y); y += 64; });
+      if (c.user) { x.fillStyle = '#e5383b'; x.font = `800 56px ${IG_F}`; x.fillText('@' + c.user.replace(/^@/, ''), 70, IG_H - 170); }
+    }
+    out.push(cv); }
+  return out; }
+const igBlob = cv => new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+async function crearPost(d) {
+  if (!d || !(d.bloques || []).some(bl => bl.items.length)) { toast('Primero armá o elegí una clase.'); return; }
+  const c = igCfg();
+  const m = modal(`<h3 style="margin-top:0">📸 Post para Instagram</h3>
+    <div class="note" style="padding-top:0">Estas placas se arman solas con la clase. Tocá <b>Compartir</b> y elegí Instagram: se suben juntas como carrusel. El texto se copia solo para que lo pegues.</div>
+    <div id="ig-prev" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px"><div class="note">Armando placas…</div></div>
+    <div class="row" style="gap:8px"><button class="btn pri" id="ig-share">📤 Compartir</button><button class="btn" id="ig-dl">⬇ Descargar</button><button class="btn" id="ig-copy">📋 Copiar texto</button></div>
+    <h4 style="margin:12px 0 6px">Texto del post</h4>
+    <textarea id="ig-txt" rows="10" style="width:100%;font-size:13px;background:#1c1c21;color:#eee;border:1px solid #333;border-radius:8px;padding:8px"></textarea>
+    <details class="ds" style="margin-top:8px"><summary>🎥 Qué grabar en esta clase</summary><ul style="margin:6px 0;padding-left:20px;line-height:1.45">${igGrabar(d).map(t => `<li>${t}</li>`).join('')}</ul>
+      <div class="note">👥 Mostrá solo a los alumnos que te dieron permiso para salir en Instagram (si es menor, con permiso de los padres). Las placas y el texto no nombran a nadie.</div></details>
+    <details class="ds" style="margin-top:8px"><summary>⚙️ Tus datos para los posts</summary>
+      <label style="display:block;margin:6px 0">Tu Instagram<input id="ig-u" value="${esc(c.user)}" placeholder="@tuusuario" style="width:100%"></label>
+      <label style="display:block;margin:6px 0">Invitación al final<textarea id="ig-c" rows="2" style="width:100%">${esc(c.cta)}</textarea></label>
+      <label style="display:block;margin:6px 0">Hashtags extra (por ejemplo tu ciudad)<input id="ig-t" value="${esc(c.tags)}" placeholder="#tuciudad #kickboxingtuciudad" style="width:100%"></label>
+      <button class="btn" id="ig-save">Guardar y actualizar</button></details>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="ig-x">Cerrar</button></div>`);
+  const nombre = i => `clase-${new Date(d.fecha).toISOString().slice(0, 10)}-${i + 1}.jpg`;
+  let placas = [], files = [];
+  const pintar = async () => { files = []; m.querySelector('#ig-txt').value = igTexto(d); const pv = m.querySelector('#ig-prev');
+    try { placas = await igPlacas(d); pv.innerHTML = ''; placas.forEach(cv => { const im = new Image(); im.src = cv.toDataURL('image/jpeg', .8); im.style.cssText = 'width:72%;max-width:300px;flex:none;border-radius:10px;scroll-snap-align:start;border:1px solid #33333a'; pv.appendChild(im); });
+      files = await Promise.all(placas.map(async (cv, i) => new File([await igBlob(cv)], nombre(i), { type: 'image/jpeg' }))); }
+    catch (e) { pv.innerHTML = '<div class="note">No se pudieron armar las placas.</div>'; } };
+  pintar();
+  const copiar = () => navigator.clipboard?.writeText(m.querySelector('#ig-txt').value).then(() => true, () => false) || Promise.resolve(false);
+  const bajar = async () => { for (let i = 0; i < placas.length; i++) { const u = URL.createObjectURL(await igBlob(placas[i])), a = document.createElement('a'); a.href = u; a.download = nombre(i); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); await new Promise(r => setTimeout(r, 250)); } };
+  m.querySelector('#ig-x').onclick = () => m.remove();
+  m.querySelector('#ig-copy').onclick = () => copiar().then(ok => toast(ok ? 'Texto copiado ✓' : 'No se pudo copiar'));
+  m.querySelector('#ig-dl').onclick = () => { if (placas.length) bajar().then(() => toast('Placas descargadas ✓')); };
+  m.querySelector('#ig-share').onclick = async () => { if (!files.length) { toast('Esperá un segundo, se están armando las placas…'); return; } const cp = copiar();
+    if (navigator.canShare?.({ files })) { try { await navigator.share({ files }); toast((await cp) ? 'Texto copiado: pegalo en Instagram ✓' : 'Listo ✓'); } catch (e) {} }
+    else { await bajar(); toast((await cp) ? 'Placas descargadas y texto copiado ✓' : 'Placas descargadas ✓'); } };
+  m.querySelector('#ig-save').onclick = () => { igGuardar({ user: m.querySelector('#ig-u').value.trim(), cta: m.querySelector('#ig-c').value.trim(), tags: m.querySelector('#ig-t').value.trim() }); toast('Guardado ✓'); pintar(); };
+}
 function textoClase(d) {
   const L = [`🥊 *Clase del ${new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric' })}* 🥊`, ''];
   (d.bloques || []).forEach(bl => { L.push(`${emoBloque(bl)} *${titulo(bl)}*${bl.min ? ` (${bl.min} min)` : ''}`); const c = bl.cfg;
@@ -1414,7 +1532,7 @@ function vHist() {
   const filtroG = otros ? `<div class="row" style="gap:6px;margin:0 0 8px"><button class="btn sm ${S.histTodos ? '' : 'pri'}" data-ht="0">Este horario</button><button class="btn sm ${S.histTodos ? 'pri' : ''}" data-ht="1">Todos los lugares</button></div>` : '';
   if (!S.histTodos && !S.clases.some(enGrupo)) return filtroG + `<div class="card note">Todavía no hay clases guardadas en <b>${esc(grupoTxt(sedeAct(), horAct()))}</b>.</div>`;
   return filtroG + filtroF + S.clases.map((c, i) => (S.soloFav && !c.fav) || (!S.histTodos && !enGrupo(c)) ? '' : `<div class="card hist"><div class="row" style="justify-content:space-between;align-items:center"><div><b>${new Date(c.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' })}</b>${S.histTodos || otros ? (() => { const [sd, h] = grupoDe(c), so = sedes().find(x => x.id === sd), ho = so?.horarios?.find(x => x.id === h); return so ? ` <span class="chip" style="font-size:11px">📍 ${esc(so.n)}${ho ? ' ' + esc(ho.hora || '') : ''}</span>` : ''; })() : ''} <span class="mut">· ${c.difer ? '👤 Trabajo diferenciado · ' + esc(c.alumnoDif || '') : c.soloAsistencia ? 'Solo asistencia' : [FORMATOS[c.formato], c.formato ? 'Carga ' + (CARGAS[c.carga] || 'Normal').toLowerCase() : '', c.formato ? c.dur + ' min' : ''].filter(Boolean).join(' · ')}${c.alumnos ? ` · 👥 ${c.alumnos}` : ''}</span></div>
-    <div class="row" style="align-items:center"><div class="stp" title="Alumnos que vinieron"><div><button data-hal="-1" data-i="${i}" aria-label="Menos">−</button><span>👥 ${c.alumnos || 0}</span><button data-hal="1" data-i="${i}" aria-label="Más">+</button></div></div><a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(textoClase(c))}" target="_blank" rel="noopener" title="Compartir por WhatsApp" aria-label="WhatsApp" style="text-decoration:none;background:#1f7a3f;border-color:#1f7a3f;display:inline-flex;align-items:center;justify-content:center;padding:6px 9px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.58-.48-.5-.66-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.23-9.43 9.43-9.43a9.37 9.37 0 0 1 9.42 9.44c0 5.2-4.23 9.42-9.44 9.42zm8.02-17.45A11.27 11.27 0 0 0 12.05.75C5.8.75.72 5.83.72 12.08c0 2 .52 3.95 1.52 5.67L.62 23.25l5.63-1.48a11.3 11.3 0 0 0 5.8 1.48c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.31-8.01z"/></svg></a>${c.soloAsistencia ? '' : `<button class="btn sm" data-fav="${i}" title="${c.fav ? 'Quitar de favoritas' : 'Marcar como favorita'}" style="font-size:15px;padding:4px 8px">${c.fav ? '⭐' : '☆'}</button>`}<button class="btn sm" data-asis="${i}">Asistencia</button><button class="btn sm" data-ver="${i}">Abrir</button><button class="btn sm" data-del="${i}">Eliminar</button></div></div>
+    <div class="row" style="align-items:center"><div class="stp" title="Alumnos que vinieron"><div><button data-hal="-1" data-i="${i}" aria-label="Menos">−</button><span>👥 ${c.alumnos || 0}</span><button data-hal="1" data-i="${i}" aria-label="Más">+</button></div></div>${c.soloAsistencia ? '' : `<button class="btn sm" data-post="${i}" title="Post para Instagram" aria-label="Instagram" style="padding:6px 9px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);border-color:#bc1888">📸</button>`}<a class="btn sm" href="https://wa.me/?text=${encodeURIComponent(textoClase(c))}" target="_blank" rel="noopener" title="Compartir por WhatsApp" aria-label="WhatsApp" style="text-decoration:none;background:#1f7a3f;border-color:#1f7a3f;display:inline-flex;align-items:center;justify-content:center;padding:6px 9px"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.34.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.66-1.6-.91-2.19-.24-.58-.48-.5-.66-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.47s1.06 2.87 1.21 3.07c.15.2 2.09 3.19 5.07 4.47.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.01c0-5.2 4.23-9.43 9.43-9.43a9.37 9.37 0 0 1 9.42 9.44c0 5.2-4.23 9.42-9.44 9.42zm8.02-17.45A11.27 11.27 0 0 0 12.05.75C5.8.75.72 5.83.72 12.08c0 2 .52 3.95 1.52 5.67L.62 23.25l5.63-1.48a11.3 11.3 0 0 0 5.8 1.48c6.25 0 11.33-5.08 11.33-11.33 0-3.03-1.18-5.87-3.31-8.01z"/></svg></a>${c.soloAsistencia ? '' : `<button class="btn sm" data-fav="${i}" title="${c.fav ? 'Quitar de favoritas' : 'Marcar como favorita'}" style="font-size:15px;padding:4px 8px">${c.fav ? '⭐' : '☆'}</button>`}<button class="btn sm" data-asis="${i}">Asistencia</button><button class="btn sm" data-ver="${i}">Abrir</button><button class="btn sm" data-del="${i}">Eliminar</button></div></div>
     ${c.soloAsistencia ? '' : `<div class="row" style="gap:6px;align-items:center;margin-top:6px"><span class="mut" style="font-size:12px">¿Cómo fue?</span>${Object.entries(SENS).map(([k, [em, l]]) => `<button class="btn sm ${c.sens === k ? 'pri' : ''}" data-sens="${i},${k}" title="${l}">${em} ${l}</button>`).join('')}</div>`}
     ${Array.isArray(c.presentes) ? `<div class="note" style="padding-bottom:0">✅ <b>Vinieron:</b> ${c.presentes.map(esc).join(', ') || '—'}${(() => { const f = (S.alumnos || []).filter(a => !esProfe(a) && !c.presentes.includes(a)); return f.length ? `<br>❌ <b>Faltaron:</b> ${f.map(esc).join(', ')}` : ''; })()}</div>` : ''}
     <div class="note">${(c.bloques || []).map(b => { const e0 = b.k === 'circuito' && exById(b.items[0]?.id); return e0 ? `<b>${titulo(b)}:</b> ${b.cfg.rondas || 1} ${(b.cfg.rondas || 1) > 1 ? 'rondas' : 'ronda'} · hasta ${fmt(b.cfg.w)} c/u · ${(e0.est || []).length} estaciones${tiemposHtml(c.tiempos).replace('<div class="note" style="text-align:center">', '<br>').replace(/<\/div>$/, '')}` : `<b>${titulo(b)}:</b> ${b.items.map(it => esc(exById(it.id)?.n || it.n || it.id)).join(', ')}`; }).join('<br>')}</div></div>`).join('');
@@ -1685,8 +1803,9 @@ function verPlan(id) { const p = (S.plan || []).find(x => x._id === id); if (!p)
 function verClase(i) {
   const c = S.clases[i];
   const m = modal(`<h3 style="margin-top:0">Clase del ${new Date(c.fecha).toLocaleDateString('es-AR')}</h3>${c.bloques.map(bl => `<div class="blk"><div class="blkh"><h3>${titulo(bl)}</h3><small>${bl.min} min</small></div><div class="cfg">${cfgTxt(bl)}</div>${bl.items.map((it, ii) => { const e = exById(it.id) || { n: it.n, a: 'shadow', m: [] }; return subGrp(bl, ii) + exRow(e, '', `<span class="chip">${dosis(bl, it)}</span>`); }).join('')}</div>`).join('')}
-   <div class="row" style="justify-content:flex-end"><button class="btn" id="vc-x">Cerrar</button><button class="btn pri" id="vc-use">Usar como borrador</button></div>`);
+   <div class="row" style="justify-content:flex-end"><button class="btn" id="vc-x">Cerrar</button><button class="btn" id="vc-ig">📸 Post</button><button class="btn pri" id="vc-use">Usar como borrador</button></div>`);
   m.querySelector('#vc-x').onclick = () => m.remove();
+  m.querySelector('#vc-ig').onclick = () => crearPost(c);
   m.querySelector('#vc-use').onclick = () => { S.draft = { fecha: c.fecha, semana: c.semana, dur: c.dur, enfoque: c.enfoque, bloques: JSON.parse(JSON.stringify(c.bloques)) }; saveDraftLocal(); m.remove(); S.tab = 'clase'; render(); };
 }
 
@@ -1736,6 +1855,8 @@ $('#main').addEventListener('click', e => {
     if (S.draft._saved && S.draft._id && S.db) { clearTimeout(S._alT); const id = S.draft._id, n = S.draft.alumnos; S._alT = setTimeout(() => serial(() => clasesRef().doc(id).update({ alumnos: n })), 800); } return; }
   if (b.dataset.vr) { VOZ.rate = Math.round(Math.min(1.5, Math.max(.7, VOZ.rate + (+b.dataset.vr) * .05)) * 100) / 100; guardarVoz(); render(); return; }
   if (b.id === 'vz-t') { hablar('Round uno. Flexiones de brazos. Treinta segundos.', true); return; }
+  if (b.id === 'b-post') { crearPost(S.draft); return; }
+  if (b.dataset.post) { crearPost(S.clases[+b.dataset.post]); return; }
   if (b.id === 'b-copy' && S.draft) { navigator.clipboard?.writeText(textoClase(S.draft)).then(() => toast('Clase copiada ✓'), () => toast('No se pudo copiar')); return; }
   if (b.id === 'b-clear') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '¿Limpiar la clase?'; b.classList.add('pri'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '🗑 Limpiar'; b.classList.remove('pri'); } }, 4000); return; }
     S.draft = null; saveDraftLocal(); render(); return; }
