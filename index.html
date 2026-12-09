@@ -1325,7 +1325,9 @@ function emoBloque(bl) { const t = NRM(titulo(bl));
   return { fis: '💪', core: '🎯', tec: '🥋', cal: '🔥', calma: '🧘' }[bl.b] || '▶️'; }
 /* ================= POST PARA INSTAGRAM ================= */
 // arma placas (carrusel 1080x1350) y el texto del post a partir de una clase; no publica nada solo
-const IG_DEF = { user: 'renshuteam', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
+// el equipo (marca) pertenece a la academia: se muestra siempre como "Renshu Team, un equipo de Niten Dojo"
+const igEquipo = c => [c.marca, c.academia].every(Boolean) ? `${c.marca}, un equipo de ${c.academia}` : (c.marca || c.academia || '');
+const IG_DEF = { user: 'renshuteam', academia: 'Niten Dojo', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
 function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
 function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
 const IG_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -1340,7 +1342,7 @@ function igItems(bl) {
 }
 const igLimpio = s => String(s || '').replace(/[*_]/g, '').trim();
 function igTexto(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques || []).filter(bl => !igOculto(bl)), L = [];
-  L.push(`🔥 Entrenamiento del día${c.marca ? ' · ' + c.marca : ''} 🥊`, '');
+  L.push(`🔥 Entrenamiento del día 🥊`); if (igEquipo(c)) L.push(`🥋 ${igEquipo(c)}`); L.push('');
   B.filter(igEsFis).forEach(bl => { L.push(`${emoBloque(bl)} ${igLimpio(titulo(bl))}: ${cfgTxt(bl)}`); igItems(bl).forEach(x => L.push(`▪️ ${x.n}${x.d ? ' (' + x.d + ')' : ''}`)); L.push(''); });
   const resto = B.filter(bl => !igEsFis(bl)).map(bl => `${emoBloque(bl)} ${igLimpio(titulo(bl))}`);
   if (resto.length) { L.push('Y además: ' + resto.join(' · '), ''); }
@@ -1380,7 +1382,7 @@ async function igPlacas(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques 
   const out = [];
   for (let n = 0; n < P.length; n++) { const p = P[n], cv = document.createElement('canvas'); cv.width = IG_W; cv.height = IG_H; const x = cv.getContext('2d'); igBase(x, n + 1, P.length, c);
     if (p.t === 'tapa') {
-      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText((c.marca || '').toUpperCase(), 70, 160);
+      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText([c.academia, c.marca].filter(Boolean).join(' · ').toUpperCase(), 70, 160);
       x.fillStyle = '#f2f2f2'; let fs = 128; do { x.font = `900 ${fs}px ${IG_F}`; fs -= 4; } while (x.measureText('ENTRENAMIENTO').width > IG_W - 132 && fs > 60); x.fillText('ENTRENAMIENTO', 66, 310); x.fillText('DEL DÍA', 66, 440);
       x.fillStyle = '#9a9aa3'; x.font = `500 40px ${IG_F}`; x.fillText(new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }), 70, 510);
       let y = 640; x.font = `600 46px ${IG_F}`; B.slice(0, 8).forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - 58, IG_W - 120, 84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(`${emoBloque(bl)}  ${igLimpio(titulo(bl))}`, 90, y); y += 100; });
@@ -1401,6 +1403,7 @@ async function igPlacas(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques 
       x.font = `800 50px ${IG_F}`; const pw = x.measureText('CONTACTO').width + 100; x.fillStyle = '#e5383b'; igRRect(x, 70, 520, pw, 96, 48); x.fill(); x.fillStyle = '#fff'; x.fillText('CONTACTO', 120, 586);
       x.fillStyle = '#f2f2f2'; x.font = `600 46px ${IG_F}`; let y = 720; igWrap(x, c.cta || IG_DEF.cta, IG_W - 140).slice(0, 4).forEach(l => { x.fillText(l, 70, y); y += 66; });
       y += 40; x.fillStyle = '#9a9aa3'; x.font = `500 42px ${IG_F}`; if (lu.sede) { x.fillText('📍 ' + lu.sede, 70, y); y += 64; } lu.hs.slice(0, 3).forEach(h => { x.fillText('🕗 ' + h, 70, y); y += 64; });
+      if (igEquipo(c)) { x.fillStyle = '#f2f2f2'; x.font = `600 38px ${IG_F}`; igWrap(x, igEquipo(c), IG_W - 140).slice(0, 2).forEach((l, i) => x.fillText(l, 70, IG_H - 300 + i * 48)); }
       if (c.user) { x.fillStyle = '#e5383b'; x.font = `800 56px ${IG_F}`; x.fillText('@' + c.user.replace(/^@/, ''), 70, IG_H - 170); }
     }
     out.push(cv); }
@@ -1419,6 +1422,7 @@ async function crearPost(d) {
       <div class="note">👥 Mostrá solo a los alumnos que te dieron permiso para salir en Instagram (si es menor, con permiso de los padres). Las placas y el texto no nombran a nadie.</div></details>
     <details class="ds" style="margin-top:8px"><summary>⚙️ Tus datos para los posts</summary>
       <label style="display:block;margin:6px 0">Tu Instagram<input id="ig-u" value="${esc(c.user)}" placeholder="@tuusuario" style="width:100%"></label>
+      <label style="display:block;margin:6px 0">Academia<input id="ig-a" value="${esc(c.academia)}" style="width:100%"></label>
       <label style="display:block;margin:6px 0">Nombre del equipo<input id="ig-m" value="${esc(c.marca)}" style="width:100%"></label>
       <label style="display:block;margin:6px 0">Lugar y horario (separá con ·)<input id="ig-l" value="${esc(c.lugar)}" style="width:100%"></label>
       <label style="display:block;margin:6px 0">Texto de contacto<textarea id="ig-c" rows="2" style="width:100%">${esc(c.cta)}</textarea></label>
@@ -1440,7 +1444,7 @@ async function crearPost(d) {
   m.querySelector('#ig-share').onclick = async () => { if (!files.length) { toast('Esperá un segundo, se están armando las placas…'); return; } const cp = copiar();
     if (navigator.canShare?.({ files })) { try { await navigator.share({ files }); toast((await cp) ? 'Texto copiado: pegalo en Instagram ✓' : 'Listo ✓'); } catch (e) {} }
     else { await bajar(); toast((await cp) ? 'Placas descargadas y texto copiado ✓' : 'Placas descargadas ✓'); } };
-  m.querySelector('#ig-save').onclick = () => { igGuardar({ user: m.querySelector('#ig-u').value.trim(), marca: m.querySelector('#ig-m').value.trim(), lugar: m.querySelector('#ig-l').value.trim(), cta: m.querySelector('#ig-c').value.trim(), tags: m.querySelector('#ig-t').value.trim() }); toast('Guardado ✓'); pintar(); };
+  m.querySelector('#ig-save').onclick = () => { igGuardar({ user: m.querySelector('#ig-u').value.trim(), academia: m.querySelector('#ig-a').value.trim(), marca: m.querySelector('#ig-m').value.trim(), lugar: m.querySelector('#ig-l').value.trim(), cta: m.querySelector('#ig-c').value.trim(), tags: m.querySelector('#ig-t').value.trim() }); toast('Guardado ✓'); pintar(); };
 }
 function textoClase(d) {
   const L = [`🥊 *Clase del ${new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric' })}* 🥊`, ''];
