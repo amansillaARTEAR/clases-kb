@@ -1285,7 +1285,7 @@ function emoBloque(bl) { const t = NRM(titulo(bl));
   return { fis: '💪', core: '🎯', tec: '🥋', cal: '🔥', calma: '🧘' }[bl.b] || '▶️'; }
 /* ================= POST PARA INSTAGRAM ================= */
 // arma placas (carrusel 1080x1350) y el texto del post a partir de una clase; no publica nada solo
-const IG_DEF = { user: '', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
+const IG_DEF = { user: 'renshuteam', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
 function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
 function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
 const IG_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
