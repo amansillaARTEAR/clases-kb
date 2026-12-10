@@ -119,7 +119,8 @@ async function publicar(db) {
 }
 
 if (MODO === 'prueba') { // arma un post de tema y lo guarda en /tmp, sin tocar nada
-  const r = await render('tema', temas()[0]); r.imgs.forEach((u, i) => fs.writeFileSync(`/tmp/prueba-${i + 1}.jpg`, Buffer.from(u.split(',')[1], 'base64'))); console.log(r.texto);
+  const ids = process.argv.slice(3).map(Number); if (!ids.length) ids.push(0);
+  for (const t of ids) { const r = await render('tema', temas()[t]); r.imgs.forEach((u, i) => fs.writeFileSync(`/tmp/prueba-${t}-${i + 1}.jpg`, Buffer.from(u.split(',')[1], 'base64'))); console.log(r.texto, '\n'); }
 } else {
   if (!process.env.FIREBASE_SA) { log('Falta el secreto FIREBASE_SA: el robot todavía no está configurado.'); process.exit(0); }
   const db = await firebase();

@@ -1420,14 +1420,33 @@ function igTextoTema(tm) { const c = igCfg(), lu = igLugar(), L = [`${IG_TEMA_EM
   (c.tags || '').split(/[\s,]+/).filter(Boolean).forEach(t => T.add('#' + t.replace(/^#+/, '')));
   L.push('', [...T].join(' '));
   return L.join('\n'); }
+// ilustración de la tapa: los mismos personajes de la app (uno o dos enfrentados) y un emoji según el tema
+function igIlus(tm) { const t = NRM(tm.t + ' ' + tm.p.join(' ')), c = tm.cat;
+  if (tm.a) return { k: [].concat(tm.a), em: tm.em || '' };
+  if (c === 'Respeto por el compañero') return { k: /pao/.test(t) ? ['pads', 'shadow'] : ['shadow', 'shadow'], em: '' };
+  if (c === 'Para empezar') return { k: ['pads', 'shadow'], em: '' };
+  if (c === 'Descanso') return { k: ['stretch'], em: /dorm|sueno/.test(t) ? '🌙' : '😴' };
+  if (c === 'Nutrición deportiva') return { k: ['run'], em: /hidrat|bebida|agua/.test(t) ? '💧' : '🥗' };
+  if (c === 'Prevención de lesiones') return { k: [/core/.test(t) ? 'boat' : 'chestopen'], em: '🩹' };
+  if (c === 'Mentalidad') return { k: ['shadow'], em: '🔥' };
+  return { k: [/patada/.test(t) ? 'kickonly' : /jab|combin/.test(t) ? 'bagcombo' : /pies|soga/.test(t) ? 'run' : /defensa|guardia/.test(t) ? 'check' : /muay|ocho/.test(t) ? 'teep' : 'bagkick'], em: '' }; }
+async function igIlusImg(il) { const fig = k => { const a = ANIM[k] ? k : 'shadow'; return figSvg(a, ANIM[a].s || 1, (ANIM[a].pr || []).length ? undefined : []); };
+  const two = il.k.length > 1, w = two ? 200 : 100;
+  const g = two ? `<g>${fig(il.k[0])}</g><g transform="translate(200,0) scale(-1,1)">${fig(il.k[1])}</g>` : fig(il.k[0]);
+  return igImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 ${w} 112" width="${w * 6}" height="672">${g}</svg>`); }
 async function igPlacasTema(tm) { const c = igCfg(), lu = igLugar(), out = [], em = IG_TEMA_EMO[tm.cat] || '🥊';
   for (let n = 0; n < 3; n++) { const cv = document.createElement('canvas'); cv.width = IG_W; cv.height = IG_H; const x = cv.getContext('2d'); igBase(x, n + 1, 3, c);
     if (n === 0) {
       x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText([c.academia, c.marca].filter(Boolean).join(' · ').toUpperCase(), 70, 160);
       x.font = `600 38px ${IG_F}`; const cat = `${em}  ${tm.cat}`, cw = x.measureText(cat).width + 60; x.fillStyle = '#1c1c20'; igRRect(x, 70, 210, cw, 76, 38); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(cat, 100, 262);
-      let fs = 120, ls; do { x.font = `900 ${fs}px ${IG_F}`; ls = igWrap(x, tm.t.toUpperCase(), IG_W - 140); fs -= 6; } while ((ls.length > 5 || ls.some(l => x.measureText(l).width > IG_W - 140)) && fs > 60);
-      x.fillStyle = '#f2f2f2'; ls.forEach((l, i) => x.fillText(l, 66, 480 + i * (fs + 18)));
-      x.fillStyle = '#e5383b'; x.font = `700 38px ${IG_F}`; x.textAlign = 'right'; x.fillText('Deslizá ➜', IG_W - 70, IG_H - 130); x.textAlign = 'left';
+      let fs = 104, ls; do { x.font = `900 ${fs}px ${IG_F}`; ls = igWrap(x, tm.t.toUpperCase(), IG_W - 140); fs -= 6; } while ((ls.length > 4 || ls.some(l => x.measureText(l).width > IG_W - 140)) && fs > 56); fs += 6;
+      x.fillStyle = '#f2f2f2'; ls.forEach((l, i) => x.fillText(l, 66, 400 + i * (fs + 14)));
+      // ilustración abajo: círculo rojo, personajes y emoji
+      const il = igIlus(tm), im = await igIlusImg(il), cy = 1010, two = il.k.length > 1;
+      x.fillStyle = '#1c1c20'; x.strokeStyle = '#e5383b'; x.lineWidth = 12; x.beginPath(); x.arc(IG_W / 2, cy, 250, 0, Math.PI * 2); x.fill(); x.stroke();
+      if (im) { const h = 470, w = two ? h * 200 / 112 : h * 100 / 112; x.drawImage(im, IG_W / 2 - w / 2, cy - h / 2 - 30, w, h); }
+      if (il.em) { x.font = `140px ${IG_F}`; x.textAlign = 'center'; x.fillText(il.em, IG_W / 2 + 215, cy + 200); x.textAlign = 'left'; }
+      x.fillStyle = '#e5383b'; x.font = `700 38px ${IG_F}`; x.textAlign = 'right'; x.fillText('Deslizá ➜', IG_W - 70, IG_H - 60 - 50); x.textAlign = 'left';
     } else if (n === 1) {
       x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText(`${em}  ${tm.cat.toUpperCase()}`, 70, 150);
       x.fillStyle = '#f2f2f2'; x.font = `800 60px ${IG_F}`; const tl = igWrap(x, tm.t, IG_W - 140).slice(0, 2); tl.forEach((l, i) => x.fillText(l, 70, 240 + i * 72));
