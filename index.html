@@ -1331,8 +1331,8 @@ const IG_DEF = { user: 'renshuteam', academia: 'Niten Dojo', academiaIg: '', mar
 function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
 function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
 const igTagsPropios = () => { const c = igCfg(); return [c.user, c.academiaIg].filter(Boolean).map(t => '#' + t.replace(/^@/, '').replace(/[^\wáéíóúñ]/gi, '')); };
-// hashtags: pocos y locales (máximo 6): el equipo, el deporte, la zona y 1 del tema
-const IG_TAGS_ZONA = ['#kickboxing', '#muaythai', '#kickboxingsanmartin', '#muaythaisanmartin'];
+// hashtags: pocos y locales (máximo 8): el equipo, el deporte, la zona y 1 del tema
+const IG_TAGS_ZONA = ['#kickboxing', '#muaythai', '#kickboxingsanmartin', '#muaythaisanmartin', '#artesmarcialessanmartin', '#villayapeyu'];
 const IG_DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 // el lugar y horario público sale de "Tus datos" (no del lugar de la clase)
 function igLugar() { const c = igCfg(), L = String(c.lugar || '').split(/\s*·\s*/).filter(Boolean); return { sede: L[0] || '', hs: L.slice(1) }; }
@@ -1359,7 +1359,7 @@ function igTexto(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques || []).
   if (B.some(bl => bl.b === 'tec')) T.add('#tecnica');
   if (B.some(bl => /guante|sparring/.test(NRM(titulo(bl))))) T.add('#sparring');
   if (B.some(bl => bl.b === 'core')) T.add('#core');
-  L.push('', [...T].slice(0, 6).join(' '));
+  L.push('', [...T].slice(0, 8).join(' '));
   return L.join('\n');
 }
 function igGrabar(d) { const B = (d.bloques || []).filter(bl => !igOculto(bl)), out = [];
@@ -1463,7 +1463,7 @@ function igTextoTema(tm) { const c = igCfg(), lu = igLugar(), L = [`${IG_TEMA_EM
   const T = new Set([...igTagsPropios(), ...IG_TAGS_ZONA]);
   (c.tags || '').split(/[\s,]+/).filter(Boolean).forEach(t => T.add('#' + t.replace(/^#+/, '')));
   (IG_TEMA_TAGS[tm.cat] || '').split(' ').filter(Boolean).forEach(t => T.add(t));
-  L.push('', [...T].slice(0, 6).join(' '));
+  L.push('', [...T].slice(0, 8).join(' '));
   return L.join('\n'); }
 // ilustración de la tapa: los mismos personajes de la app (uno o dos enfrentados) y un emoji según el tema
 function igIlus(tm) { const t = NRM(tm.t + ' ' + tm.p.join(' ')), c = tm.cat;
