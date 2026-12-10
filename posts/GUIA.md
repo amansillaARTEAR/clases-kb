@@ -4,7 +4,7 @@ Esta guía la siguen el robot y quien escriba posts nuevos para `temas.json`, pa
 
 ## Quiénes somos
 - La academia es **Niten Dojo**. **Renshu Team** es uno de sus equipos. Tiene que quedar claro siempre: "Renshu Team, un equipo de Niten Dojo".
-- Instagram: **@renshuteam**.
+- Instagram: **@renshuteam** (equipo) y **@academianitendojo** (academia). Hashtags propios: **#renshuteam #academianitendojo**. Nunca usar #nitendojo.
 - Lugar y horario públicos: **solo Doble Impacto GYM, martes y jueves de 20:00 a 21:30**. No mencionar otros lugares.
 - El llamado a la acción es **Contacto** ("Escribinos por mensaje directo"). Nunca "clase de prueba gratis".
 
