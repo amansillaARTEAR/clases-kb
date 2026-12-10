@@ -1287,7 +1287,7 @@ function emoBloque(bl) { const t = NRM(titulo(bl));
 // arma placas (carrusel 1080x1350) y el texto del post a partir de una clase; no publica nada solo
 // el equipo (marca) pertenece a la academia: se muestra siempre como "Renshu Team, un equipo de Niten Dojo"
 const igEquipo = c => [c.marca, c.academia].every(Boolean) ? `${c.marca}, un equipo de ${c.academia}` : (c.marca || c.academia || '');
-const IG_DEF = { user: 'renshuteam', academia: 'Niten Dojo', academiaIg: 'academianitendojo', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
+const IG_DEF = { user: 'renshuteam', academia: 'Niten Dojo', academiaIg: '', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
 function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
 function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
 const igTagsPropios = () => { const c = igCfg(); return [c.user, c.academiaIg].filter(Boolean).map(t => '#' + t.replace(/^@/, '').replace(/[^\wáéíóúñ]/gi, '')); };
