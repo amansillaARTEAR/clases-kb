@@ -1326,8 +1326,11 @@ function emoBloque(bl) { const t = NRM(titulo(bl));
 /* ================= POST PARA INSTAGRAM ================= */
 // arma placas (carrusel 1080x1350) y el texto del post a partir de una clase; no publica nada solo
 // el equipo (marca) pertenece a la academia: se muestra siempre como "Renshu Team, un equipo de Niten Dojo"
-const igEquipo = c => [c.marca, c.academia].every(Boolean) ? `${c.marca}, un equipo de ${c.academia}` : (c.marca || c.academia || '');
-const IG_DEF = { user: 'renshuteam', academia: 'Niten Dojo', academiaIg: '', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
+// por defecto solo figura el equipo (Renshu Team), sin "un equipo de" ni la academia
+const igEquipo = c => c.marca || '';
+// título del bloque con su emoji, sin repetirlo si el título ya empieza con uno
+const igTitEmo = bl => { const t = igLimpio(titulo(bl)); return /^\p{Extended_Pictographic}/u.test(t) ? t : `${emoBloque(bl)} ${t}`; };
+const IG_DEF = { user: 'renshuteam', academia: '', academiaIg: '', marca: 'Renshu Team', cta: 'Escribinos por mensaje directo y te pasamos toda la info.', lugar: 'Doble Impacto GYM · Martes y jueves de 20:00 a 21:30', tags: '' };
 function igCfg() { try { return { ...IG_DEF, ...JSON.parse(localStorage.getItem('kb_ig') || '{}') }; } catch (e) { return { ...IG_DEF }; } }
 function igGuardar(c) { try { localStorage.setItem('kb_ig', JSON.stringify(c)); } catch (e) {} }
 const igTagsPropios = () => { const c = igCfg(); return [c.user, c.academiaIg].filter(Boolean).map(t => '#' + t.replace(/^@/, '').replace(/[^\wáéíóúñ]/gi, '')); };
@@ -1346,8 +1349,8 @@ function igItems(bl) {
 const igLimpio = s => String(s || '').replace(/[*_]/g, '').trim();
 function igTexto(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques || []).filter(bl => !igOculto(bl)), L = [];
   L.push(`🔥 Entrenamiento del día 🥊`); if (igEquipo(c)) L.push(`🥋 ${igEquipo(c)}${c.academiaIg ? ` (@${c.academiaIg.replace(/^@/, '')})` : ''}`); L.push('');
-  B.filter(igEsFis).forEach(bl => { L.push(`${emoBloque(bl)} ${igLimpio(titulo(bl))}: ${cfgTxt(bl)}`); igItems(bl).forEach(x => L.push(`▪️ ${x.n}${x.d ? ' (' + x.d + ')' : ''}`)); L.push(''); });
-  const resto = B.filter(bl => !igEsFis(bl)).map(bl => `${emoBloque(bl)} ${igLimpio(titulo(bl))}`);
+  B.filter(igEsFis).forEach(bl => { L.push(`${igTitEmo(bl)}: ${cfgTxt(bl)}`); igItems(bl).forEach(x => L.push(`▪️ ${x.n}${x.d ? ' (' + x.d + ')' : ''}`)); L.push(''); });
+  const resto = B.filter(bl => !igEsFis(bl)).map(bl => igTitEmo(bl));
   if (resto.length) { L.push('Y además: ' + resto.join(' · '), ''); }
   L.push('¿Te animás a hacerlo? Guardalo 📌 y mandáselo a quien entrena con vos 💥', '');
   L.push(`📩 Contacto${c.cta ? ': ' + c.cta : ''}`);
@@ -1393,13 +1396,13 @@ async function igPlacas(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques 
   const out = [];
   for (let n = 0; n < P.length; n++) { const p = P[n], cv = document.createElement('canvas'); cv.width = IG_W; cv.height = IG_H; const x = cv.getContext('2d'); igBase(x, n + 1, P.length, c);
     if (p.t === 'tapa') {
-      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText([c.academia, c.marca].filter(Boolean).join(' · ').toUpperCase(), 70, 160);
+      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText((c.marca || '').toUpperCase(), 70, 160);
       x.fillStyle = '#f2f2f2'; let fs = 128; do { x.font = `900 ${fs}px ${IG_F}`; fs -= 4; } while (x.measureText('ENTRENAMIENTO').width > IG_W - 132 && fs > 60); x.fillText('ENTRENAMIENTO', 66, 310); x.fillText('DEL DÍA', 66, 440);
       x.fillStyle = '#9a9aa3'; x.font = `500 40px ${IG_F}`; x.fillText(new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }), 70, 510);
-      let y = 640; x.font = `600 46px ${IG_F}`; B.slice(0, 8).forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - 58, IG_W - 120, 84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(`${emoBloque(bl)}  ${igLimpio(titulo(bl))}`, 90, y); y += 100; });
+      let y = 640; x.font = `600 46px ${IG_F}`; B.slice(0, 8).forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - 58, IG_W - 120, 84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(igTitEmo(bl), 90, y); y += 100; });
       x.fillStyle = '#e5383b'; x.font = `700 38px ${IG_F}`; x.textAlign = 'right'; x.fillText('Deslizá ➜', IG_W - 70, IG_H - 130); x.textAlign = 'left';
     } else if (p.t === 'ej') {
-      x.fillStyle = '#f2f2f2'; x.font = `800 64px ${IG_F}`; x.fillText(`${emoBloque(p.bl)} ${igLimpio(titulo(p.bl))}${p.parte ? ' (' + p.parte + ')' : ''}`.slice(0, 34), 70, 130);
+      x.fillStyle = '#f2f2f2'; x.font = `800 64px ${IG_F}`; x.fillText(`${igTitEmo(p.bl)}${p.parte ? ' (' + p.parte + ')' : ''}`.slice(0, 34), 70, 130);
       x.fillStyle = '#e5383b'; x.font = `600 34px ${IG_F}`; igWrap(x, cfgTxt(p.bl), IG_W - 140).slice(0, 2).forEach((l, i) => x.fillText(l, 70, 190 + i * 44));
       const cols = 2, gw = (IG_W - 140 - 30) / cols, rows = Math.ceil(p.I.length / cols), gh = Math.min(330, (IG_H - 300 - 130 - (rows - 1) * 24) / Math.max(rows, 1));
       for (let i = 0; i < p.I.length; i++) { const it = p.I[i], X = 70 + (i % cols) * (gw + 30), Y = 290 + Math.floor(i / cols) * (gh + 24);
@@ -1482,7 +1485,7 @@ async function igIlusImg(il) { const fig = k => { const a = ANIM[k] ? k : 'shado
 async function igPlacasTema(tm) { const c = igCfg(), lu = igLugar(), out = [], em = IG_TEMA_EMO[tm.cat] || '🥊';
   for (let n = 0; n < 3; n++) { const cv = document.createElement('canvas'); cv.width = IG_W; cv.height = IG_H; const x = cv.getContext('2d'); igBase(x, n + 1, 3, c);
     if (n === 0) {
-      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText([c.academia, c.marca].filter(Boolean).join(' · ').toUpperCase(), 70, 160);
+      x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText((c.marca || '').toUpperCase(), 70, 160);
       x.font = `600 38px ${IG_F}`; const cat = `${em}  ${tm.cat}`, cw = x.measureText(cat).width + 60; x.fillStyle = '#1c1c20'; igRRect(x, 70, 210, cw, 76, 38); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(cat, 100, 262);
       let fs = 104, ls; do { x.font = `900 ${fs}px ${IG_F}`; ls = igWrap(x, tm.t.toUpperCase(), IG_W - 140); fs -= 6; } while ((ls.length > 4 || ls.some(l => x.measureText(l).width > IG_W - 140)) && fs > 56); fs += 6;
       x.fillStyle = '#f2f2f2'; ls.forEach((l, i) => x.fillText(l, 66, 400 + i * (fs + 14)));

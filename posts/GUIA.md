@@ -1,10 +1,10 @@
-# Guía de los posts de Instagram (Niten Dojo · Renshu Team)
+# Guía de los posts de Instagram (Renshu Team)
 
 Esta guía la siguen el robot y quien escriba posts nuevos para `temas.json`, para que todos los mensajes sean coherentes.
 
 ## Quiénes somos
-- La academia es **Niten Dojo**. **Renshu Team** es uno de sus equipos. Tiene que quedar claro siempre: "Renshu Team, un equipo de Niten Dojo".
-- Instagram: **@renshuteam**. Hashtags: **máximo 8**, pocos y locales: **#renshuteam #kickboxing #muaythai #kickboxingsanmartin #muaythaisanmartin #artesmarcialessanmartin #villayapeyu** + 1 del tema (por ejemplo #respeto, #nutriciondeportiva). Nada de hashtags masivos como #fitness o #gym. La zona es San Martín (Villa Yapeyú). Por defecto **no** se menciona la cuenta ni el hashtag de la academia (@academianitendojo); el nombre "Niten Dojo" sí va en el texto. Nunca usar #nitendojo.
+- Por defecto en los posts figura solo **Renshu Team**. No escribir "un equipo de Niten Dojo" ni nombrar a la academia (Niten Dojo) salvo que Ale lo pida.
+- Instagram: **@renshuteam**. Hashtags: **máximo 8**, pocos y locales: **#renshuteam #kickboxing #muaythai #kickboxingsanmartin #muaythaisanmartin #artesmarcialessanmartin #villayapeyu** + 1 del tema (por ejemplo #respeto, #nutriciondeportiva). Nada de hashtags masivos como #fitness o #gym. La zona es San Martín (Villa Yapeyú). Por defecto **no** se menciona la cuenta ni el hashtag de la academia (@academianitendojo). Nunca usar #nitendojo.
 - Lugar y horario públicos: **solo Doble Impacto GYM, martes y jueves de 20:00 a 21:30**. No mencionar otros lugares.
 - El llamado a la acción es **Contacto** ("Escribinos por mensaje directo"). Nunca "clase de prueba gratis".
 
