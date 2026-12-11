@@ -1,0 +1,35 @@
+name: Robot de Instagram
+# Prepara posts al azar para aprobar en la app y publica en Instagram los aprobados.
+on:
+  schedule:
+    - cron: '0 12,14,16,18,20,22 * * *' # de 9 a 19 h de Argentina, cada 2 horas
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: 'Preparar un post ahora (sin esperar al azar)'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: robot-instagram
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Robot
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          FORZAR: ${{ inputs.forzar }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then echo "Falta el secreto FIREBASE_SA: el robot todavía no está configurado."; exit 0; fi
+          npm install --prefix posts --no-audit --no-fund --silent
+          npx --prefix posts playwright install-deps chromium > /dev/null
+          git config user.name "Robot Instagram"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node posts/robot.mjs todo

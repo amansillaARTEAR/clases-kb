@@ -1,0 +1,9 @@
+{
+  "name": "robot-instagram",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "playwright": "^1.49.0"
+  }
+}
