@@ -1399,7 +1399,9 @@ async function igPlacas(d) { const c = igCfg(), lu = igLugar(d), B = (d.bloques 
       x.fillStyle = '#e5383b'; x.font = `700 40px ${IG_F}`; x.fillText((c.marca || '').toUpperCase(), 70, 160);
       x.fillStyle = '#f2f2f2'; let fs = 128; do { x.font = `900 ${fs}px ${IG_F}`; fs -= 4; } while (x.measureText('ENTRENAMIENTO').width > IG_W - 132 && fs > 60); x.fillText('ENTRENAMIENTO', 66, 310); x.fillText('DEL DÍA', 66, 440);
       x.fillStyle = '#9a9aa3'; x.font = `500 40px ${IG_F}`; x.fillText(new Date(d.fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }), 70, 510);
-      let y = 640; x.font = `600 46px ${IG_F}`; B.slice(0, 8).forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - 58, IG_W - 120, 84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(igTitEmo(bl), 90, y); y += 100; });
+      // la lista entra siempre arriba del "Deslizá": si hay muchos bloques, las filas se achican
+      const BL = B.slice(0, 9), rh = Math.min(100, Math.floor((IG_H - 190 - 560) / Math.max(BL.length, 1))), fz = Math.min(46, Math.round(rh * .46)); let y = 560 + rh * .62; x.font = `600 ${fz}px ${IG_F}`;
+      BL.forEach(bl => { x.fillStyle = '#1c1c20'; igRRect(x, 60, y - rh * .58, IG_W - 120, rh * .84, 20); x.fill(); x.fillStyle = '#f2f2f2'; x.fillText(igTitEmo(bl), 90, y); y += rh; });
       x.fillStyle = '#e5383b'; x.font = `700 38px ${IG_F}`; x.textAlign = 'right'; x.fillText('Deslizá ➜', IG_W - 70, IG_H - 130); x.textAlign = 'left';
     } else if (p.t === 'ej') {
       x.fillStyle = '#f2f2f2'; x.font = `800 64px ${IG_F}`; x.fillText(`${igTitEmo(p.bl)}${p.parte ? ' (' + p.parte + ')' : ''}`.slice(0, 34), 70, 130);
@@ -1420,7 +1422,7 @@ async function crearPost(d) {
   if (!d || !(d.bloques || []).some(bl => bl.items.length)) { toast('Primero armá o elegí una clase.'); return; }
   const c = igCfg();
   const m = modal(`<h3 style="margin-top:0">📸 Post para Instagram</h3>
-    <div class="note" style="padding-top:0">Estas placas se arman solas con la clase. Tocá <b>Compartir</b> y elegí Instagram: se suben juntas como carrusel. El texto se copia solo para que lo pegues.</div>
+    <div class="note" style="padding-top:0">Estas placas se arman solas con la clase. Tocá <b>Compartir</b> y elegí Instagram: se suben juntas como carrusel. El texto se copia solo para que lo pegues.<br>📐 En Instagram, antes de seguir, tocá el ícono <b>⤢</b> (abajo a la izquierda de la foto) para que no las recorte en cuadrado.</div>
     <div id="ig-prev" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 8px"><div class="note">Armando placas…</div></div>
     <div class="row" style="gap:8px"><button class="btn pri" id="ig-share">📤 Compartir</button><button class="btn" id="ig-dl">⬇ Descargar</button><button class="btn" id="ig-copy">📋 Copiar texto</button></div>
     <h4 style="margin:12px 0 6px">Texto del post</h4>
