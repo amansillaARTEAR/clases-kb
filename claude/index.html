@@ -791,7 +791,7 @@ function claseProfe17() { const sd = sedes()[0], h = (sd.horarios || []).find(x 
     { b: 'fis', t: '🧱 Isométrico · tren superior, core e inferior', k: 'circ', g: 'iso', cfg: { w: 40, r: 20, vueltas: 2, rv: 60 }, items: [
       ...uno(['iso_flex_abajo'], 'Tren superior'), ...uno(['plancha', 'iso_plancha_disco'], 'Core'), ...uno(['sent_isometrica', 'iso_sent_disco'], 'Tren inferior'),
       ...uno(['iso_banda_remo', 'iso_banda_pullapart'], 'Tren superior'), ...uno(['plancha_lateral', 'iso_hollow_disco'], 'Core'), ...uno(['iso_estocada', 'iso_estocada_disco'], 'Tren inferior')] },
-    { b: 'calma', t: 'Estiramiento', k: 'cont', cfg: { each: 60 }, items: I(['est_pantorrillas', 'est_isquios', 'est_cuadriceps', 'est_cadera', 'abertura_frontal']) },
+    { b: 'calma', t: 'Estiramiento', k: 'cont', cfg: { each: 150 }, items: I(['estir_general', 'abertura_frontal']) },
     { b: 'pausa', t: 'Equiparse', k: 'pausa', cfg: { each: 180, pa: 0 }, items: [] },
     { b: 'tec', t: 'Clinch y rotura de clinch con rodilla', k: 'rounds', f: 'tecsin', cfg: { ...rc, pa: 0 }, items: I(['clinch_rotura_rodilla'], { rounds: 2 }) },
     { b: 'tec', t: 'Guanteos', k: 'rounds', f: 'guanteo', cfg: { ...rc }, items: [...I(['guanteo_encadenamiento']), ...I(['guanteo_libre'], { rounds: 3 }), ...I(['guanteo_aro_manos'])] },
@@ -799,11 +799,11 @@ function claseProfe17() { const sd = sedes()[0], h = (sd.horarios || []).find(x 
     { b: 'calma', t: 'Estiramiento final', k: 'cont', f: 'final', cfg: { each: 30 }, items: I(['est_lumbar', 'est_torsion', 'postura_nino', 'respiracion']) }];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
-function sembrarClase17() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2026, 11, 18) || localStorage.getItem('kb_seed1217') || S.sedes === undefined || !S.plan || !S._planSrv) return;
-  if (!['juego_hombros', 'clinch_rotura_rodilla', 'guanteo_libre', 'paos_libre'].every(id => exById(id))) return; localStorage.setItem('kb_seed1217', 1); sembrarClase17._k = 1;
+function sembrarClase17() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2026, 11, 18) || localStorage.getItem('kb_seed1217b') || S.sedes === undefined || !S.plan || !S._planSrv) return;
+  if (!['juego_hombros', 'clinch_rotura_rodilla', 'guanteo_libre', 'paos_libre'].every(id => exById(id))) return; localStorage.setItem('kb_seed1217b', 1); sembrarClase17._k = 1;
   const c = claseProfe17(), ya = (S.plan || []).find(p => p.sede === c.sede && p.hor === c.hor && new Date(p.fecha).toDateString() === new Date(c.fecha).toDateString()), id = ya?._id || 'p20261217_' + c.sede + '_' + c.hor + '_profe';
   serial(() => S.db.doc('plan/' + id).set(JSON.parse(JSON.stringify(c))));
-  toast('📅 Cargué la clase de hoy (jueves 17) en Próximas clases planificadas.'); } catch (e) { console.error(e); } }
+  toast('📅 Actualicé la clase de hoy (jueves 17) en Próximas clases planificadas.'); } catch (e) { console.error(e); } }
 function bloques10x10() { return D10G.map(([g, , t], k) => ({ b: g === 'core' ? 'core' : 'fis', t: '⏱ 10 x 10 · ' + t, k: 'circ', f: 'd10', g, cfg: { w: 10, r: 10, vueltas: 5, rv: 10, ...(k ? { pa: 30 } : {}) }, items: d10Items(g, 2) })); }
 // estiramientos ordenados por zona del cuerpo, de la cabeza a los pies
 const ZCUERPO = [/cuello|cabeza/, /hombro|tricep|brazo|antebrazo|muneca|pecho|dorsal/, /espalda|columna|torsion|cobra|abdomin|nino/, /lumbar|cadera|gluteo|mariposa|aductor/, /abertura|isquio|cuadricep|pierna/, /pantorrilla|tobillo|gemelo/];
@@ -1773,7 +1773,7 @@ const EX_CODE = [
   { id: 'fondos_anillas', ovv: 100, b: 'fis', p: 'emp', a: 'dips', nv: 3, on: true, m: ['anillas'], n: 'Dips en anillas (fondos)', d: 'Sostenido arriba de las anillas con los brazos estirados: bajar doblando los codos hasta que los hombros queden a la altura de los codos y volver a subir. Anillas pegadas al cuerpo.' },
   { id: 'lsit_anillas', ovv: 100, b: 'core', p: 'core', a: 'lsit', nv: 3, on: true, iso: true, hp: 1, m: ['anillas'], sg: 'planchas', n: 'L-sit en anillas', d: 'Colgado de las anillas con los brazos estirados y los hombros abajo: levantar las piernas estiradas hasta formar una L y sostener.' },
   // clase del jueves 17/12
-  { id: 'juego_hombros', ovv: 100, b: 'cal', p: 'movil', a: 'sparhands', nv: 1, on: true, m: [], n: 'Juego: tocarse los hombros', d: 'De a dos, en guardia y moviéndose: tocar los hombros del compañero sin dejarse tocar. El primero que llega a 3 toques safa; el otro hace 5 burpees. Se cambia de pareja y se sigue.' },
+  { id: 'juego_hombros', ovv: 100, b: 'cal', p: 'movil', a: 'sparhands', nv: 1, on: true, m: [], n: 'Juego: tocarse los hombros', d: 'De a dos, en guardia y moviéndose: tocar los hombros del compañero sin dejarse tocar. El primero que llega a 3 toques safa; el otro hace 5 burpees.' },
   { id: 'iso_flex_abajo', ovv: 100, b: 'fis', p: 'emp', a: 'pushup', nv: 2, on: true, iso: true, hp: 1, m: [], n: 'Flexión isométrica abajo', d: 'Bajar en la flexión hasta que el pecho quede a un puño del piso y sostener, codos pegados y cuerpo recto. Más fácil: con rodillas apoyadas.' },
   { id: 'iso_estocada', ovv: 100, b: 'fis', p: 'inf', a: 'lunge', nv: 1, on: true, iso: true, hp: 1, m: [], n: 'Estocada isométrica', d: 'Quedarse abajo en la estocada con las dos rodillas a 90° y sin apoyar la de atrás; cambiar de pierna a mitad.' },
   { id: 'clinch_rotura_rodilla', ovv: 100, b: 'tec', p: 'clinch', a: 'clinch', nv: 1, on: true, m: [], n: 'Clinch y rotura de clinch con rodilla', d: 'De a dos: uno toma el clinch y busca la rodilla; el otro rompe el clinch (antebrazo al cuello o cadera atrás) y sale con rodilla. Se cambia a mitad del round.' },
