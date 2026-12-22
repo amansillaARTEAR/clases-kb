@@ -844,6 +844,27 @@ function sembrarClase17() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.ba
   const c = claseProfe17(), ya = (S.plan || []).find(p => p.sede === c.sede && p.hor === c.hor && new Date(p.fecha).toDateString() === new Date(c.fecha).toDateString()), id = ya?._id || 'p20261217_' + c.sede + '_' + c.hor + '_profe';
   serial(() => S.db.doc('plan/' + id).set(JSON.parse(JSON.stringify(c))));
   toast('📅 Actualicé la clase de hoy (jueves 17) en Próximas clases planificadas.'); } catch (e) { console.error(e); } }
+// clase del martes 22/12 (se carga una sola vez como clase planificada)
+function claseProfe22() { const sd = sedes()[0], h = (sd.horarios || []).find(x => (x.dias || [2, 4]).includes(2)) || (sd.horarios || [])[0] || { id: horAct().id, hora: '20:00' };
+  const [hh, mi] = (h.hora || '20:00').split(':').map(Number), f = new Date(2026, 11, 22, hh || 20, mi || 0), ex = id => exById(id);
+  const I = (ids, extra = {}) => ids.filter(ex).map(id => ({ id, b: ex(id).b, f: null, rounds: 1, ...extra }));
+  const rc = { w: 180, r: 60 }, B = [
+    { b: 'cal', t: 'Movimiento articular', k: 'cont', cfg: { each: 30 }, items: I(['art_cuello', 'art_hombros', 'art_brazos', 'art_munecas', 'art_cintura', 'art_cadera', 'art_rod_pecho', 'art_rod_hombro', 'art_elev_piernas', 'art_rodillas', 'art_tobillos']) },
+    // en parejas, 3 vueltas a su ritmo con un tope de 15 minutos
+    { b: 'fis', t: '👥 Físico en parejas · ida y vuelta', k: 'cont', libre: 1, par: 1, cfg: { modo: 't', cap: 900, vueltas: 3, obj: 1, each: 30 }, items: I(['par_12_ida', 'par_rodillas_clinch', 'par_abd_cortitos', 'par_abd_punio', 'flexiones', 'par_flex_punio', 'par_middle', 'par_frontal', 'par_sent_salto', 'par_middle_ida']) },
+    { b: 'calma', t: 'Estiramiento', k: 'cont', cfg: { each: 150 }, items: I(['estir_general', 'abertura_frontal']) },
+    { b: 'pausa', t: 'Equiparse', k: 'pausa', cfg: { each: 180, pa: 0 }, items: [] },
+    { b: 'tec', t: 'Técnica: manos y defensa', k: 'rounds', f: 'tecsin', cfg: { ...rc, pa: 0 }, items: I(['tec_combo_manos_def'], { rounds: 2 }) },
+    { b: 'tec', t: 'Guanteos', k: 'rounds', f: 'guanteo', cfg: { ...rc }, items: [...I(['guanteo_encadenamiento']), ...I(['guanteo_libre'], { rounds: 3 }), ...I(['guanteo_boxeo'])] },
+    { b: 'tec', t: 'Foco & Paos', k: 'rounds', f: 'elem', cfg: { ...rc }, items: I(['paos_o_foco'], { rounds: 4 }) },
+    { b: 'calma', t: 'Estiramiento final', k: 'cont', f: 'final', cfg: { each: 30 }, items: I(['est_lumbar', 'est_torsion', 'postura_nino', 'respiracion']) }];
+  B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
+  return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
+function sembrarClase22() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2026, 11, 23) || localStorage.getItem('kb_seed1222') || S.sedes === undefined || !S.plan || !S._planSrv) return;
+  if (!['flexiones', 'par_12_ida', 'guanteo_libre', 'paos_o_foco'].every(id => exById(id))) return; localStorage.setItem('kb_seed1222', 1); sembrarClase22._k = 1;
+  const c = claseProfe22(), ya = (S.plan || []).find(p => p.sede === c.sede && p.hor === c.hor && new Date(p.fecha).toDateString() === new Date(c.fecha).toDateString()), id = ya?._id || 'p20261222_' + c.sede + '_' + c.hor + '_profe';
+  serial(() => S.db.doc('plan/' + id).set(JSON.parse(JSON.stringify(c))));
+  toast('📅 Cargué la clase de hoy (martes 22) en Próximas clases planificadas.'); } catch (e) { console.error(e); } }
 function bloques10x10() { return D10G.map(([g, , t], k) => ({ b: g === 'core' ? 'core' : 'fis', t: '⏱ 10 x 10 · ' + t, k: 'circ', f: 'd10', g, cfg: { w: 10, r: 10, vueltas: 5, rv: 10, ...(k ? { pa: 30 } : {}) }, items: d10Items(g, 2) })); }
 // estiramientos ordenados por zona del cuerpo, de la cabeza a los pies
 const ZCUERPO = [/cuello|cabeza/, /hombro|tricep|brazo|antebrazo|muneca|pecho|dorsal/, /espalda|columna|torsion|cobra|abdomin|nino/, /lumbar|cadera|gluteo|mariposa|aductor/, /abertura|isquio|cuadricep|pierna/, /pantorrilla|tobillo|gemelo/];
@@ -962,19 +983,21 @@ function elegirPersonas(bi, alListo) { const bl = S.draft.bloques[bi], d = S.dra
 function editarParejas(bi, alListo) { const bl = S.draft.bloques[bi], d = S.draft;
   const todos = (S.alumnos || []).filter(a => alEnGrupo(a) || (d.presentes || []).includes(a)), sel = new Set(d.presentes?.length ? d.presentes : (bl.parejas || []).flat().length ? (bl.parejas || []).flat() : todos);
   let P = JSON.parse(JSON.stringify(bl.parejas || []));
-  const m = modal(`<h3 style="margin-top:0">👥 Parejas · ${esc(titulo(bl))}</h3><div class="note" style="padding-top:0">Marcá en rojo a los que vinieron y armalas al azar con <b>🎲</b> o de a una con <b>Nueva pareja a mano</b>. ⇄ cambia quién arranca y ✕ quita la pareja.</div>
+  const m = modal(`<h3 style="margin-top:0">👥 Parejas · ${esc(titulo(bl))}</h3><div class="note" style="padding-top:0">Marcá en rojo a los que vinieron y armalas al azar con <b>🎲</b> o de a una con <b>Nueva pareja a mano</b>. ${bl.par ? '' : '⇄ cambia quién arranca y '}✕ quita la pareja.</div>
+    ${bl.par ? `<div class="row" style="align-items:center;gap:10px;margin:8px 0"><b>¿Cuántas vueltas?</b><div class="stp"><div><button id="pa-vm" aria-label="Menos vueltas">−</button><span id="pa-v">${bl.cfg.vueltas || 1}</span><button id="pa-vp" aria-label="Más vueltas">+</button></div></div></div>` : ''}
     <div id="pa-al" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${todos.map(a => `<label class="pill"><input type="checkbox" value="${esc(a)}" ${sel.has(a) ? 'checked' : ''}>${esc(a)}</label>`).join('')}</div>
     <button class="btn sm" id="pa-rnd">🎲 Armar parejas al azar</button><div id="pa-l" style="margin:8px 0"></div><div id="pa-new" style="margin:0 0 10px"></div>
     <div class="row" style="justify-content:flex-end"><button class="btn" id="pa-clr">Sin parejas</button><button class="btn pri" id="pa-ok">Listo</button></div>`);
-  const pint = () => { m.querySelector('#pa-l').innerHTML = P.length ? P.map((p, i) => `<div class="row" style="align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><b style="flex:1">${p.map(esc).join(' – ')}</b><button class="btn sm" data-sw="${i}" title="Cambiar quién arranca">⇄</button><button class="btn sm" data-pdel="${i}" title="Quitar pareja">✕</button></div>`).join('') : '<div class="note">Todavía no hay parejas.</div>';
+  const pint = () => { m.querySelector('#pa-l').innerHTML = P.length ? P.map((p, i) => `<div class="row" style="align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><b style="flex:1">${p.map(esc).join(' – ')}</b>${bl.par ? '' : `<button class="btn sm" data-sw="${i}" title="Cambiar quién arranca">⇄</button>`}<button class="btn sm" data-pdel="${i}" title="Quitar pareja">✕</button></div>`).join('') : '<div class="note">Todavía no hay parejas.</div>';
     const libres = todos.filter(a => !P.flat().includes(a)), op = `<option value="">—</option>` + libres.map(a => `<option>${esc(a)}</option>`).join('');
     m.querySelector('#pa-new').innerHTML = libres.length ? `<b style="font-size:13px">Nueva pareja a mano</b><div class="row" style="gap:6px;align-items:center;margin-top:4px"><select id="pa-a">${op}</select><select id="pa-b">${op}</select><button class="btn sm pri" id="pa-add">+ Agregar</button></div>` : ''; }; pint();
+  let V = bl.cfg.vueltas || 1; if (bl.par) { const pv = n => { V = Math.min(20, Math.max(1, V + n)); m.querySelector('#pa-v').textContent = V; }; m.querySelector('#pa-vm').onclick = () => pv(-1); m.querySelector('#pa-vp').onclick = () => pv(1); }
   m.querySelector('#pa-rnd').onclick = () => { const L = [...m.querySelectorAll('#pa-al input:checked')].map(x => x.value).sort(() => Math.random() - .5); if (L.length < 2) { toast('Marcá al menos 2 alumnos.'); return; } P = []; for (let i = 0; i < L.length; i += 2) P.push(L.slice(i, i + 2)); if (P.length > 1 && P[P.length - 1].length === 1) P[P.length - 2].push(P.pop()[0]); pint(); };
   m.querySelector('#pa-l').onclick = ev => { const d = ev.target.closest('[data-pdel]'); if (d) { P.splice(+d.dataset.pdel, 1); pint(); return; } const b = ev.target.closest('[data-sw]'); if (!b) return; const p = P[+b.dataset.sw]; p.push(p.shift()); pint(); };
   m.querySelector('#pa-new').onclick = ev => { if (ev.target.id !== 'pa-add') return; const a = m.querySelector('#pa-a').value, b2 = m.querySelector('#pa-b').value; if (!a || !b2 || a === b2) { toast('Elegí dos personas distintas.'); return; } P.push([a, b2]); pint(); };
   m.querySelector('#pa-clr').onclick = () => { delete bl.parejas; m.remove(); saveDraftLocal(); render(); };
   if (alListo) { m.querySelector('#pa-ok').textContent = '▶ Empezar'; m.querySelector('#pa-clr').style.display = 'none'; }
-  m.querySelector('#pa-ok').onclick = () => { if (alListo && !P.length) { toast('Armá al menos una pareja.'); return; } if (P.length) bl.parejas = P; else delete bl.parejas; m.remove(); saveDraftLocal(); render(); if (alListo) alListo(); };
+  m.querySelector('#pa-ok').onclick = () => { if (alListo && !P.length) { toast('Armá al menos una pareja.'); return; } if (P.length) bl.parejas = P; else delete bl.parejas; if (bl.par) bl.cfg = { ...bl.cfg, vueltas: V }; m.remove(); saveDraftLocal(); render(); if (alListo) alListo(); };
 }
 function claseVacia() { const B = bloquesBase();
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
@@ -1099,7 +1122,7 @@ function cfgEdit(bl, bi) {
   const pa = '', cb = `<div class="cfgbar${bl.items.length > 1 ? ' ind' : ''}">`;
   const md = modoCont(bl), capBtn = conVueltas(bl) ? `<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin:4px 0 8px">${[['e', '⏱ Tiempo por ejercicio', 'Cada ejercicio con su tiempo, todos juntos.'], ['v', '🔁 Por vueltas', 'Una cantidad de vueltas, cada uno a su ritmo.'], ['t', '⌛ Tiempo máximo', 'Todas las vueltas que puedan en un tiempo.']].map(([m, t, d]) => `<button class="btn sm${md === m ? ' pri' : ''}" data-calm="${bi},${m}" style="justify-self:start;white-space:nowrap">${t}</button><span class="note" style="padding:0;text-align:left">${d}</span>`).join('')}</div>` : '';
   if (md === 'v') return `${capBtn}${cb}${stp('vueltas', String(c.vueltas || 1), 'Vueltas')}${pa}</div><div class="note" style="text-align:center">Cada uno hace las ${c.vueltas || 1} vueltas a su ritmo (≈ ${fmt(estimV(bl))}). Cuando terminen todos, tocá ⏭.</div>`;
-  if (md === 't') return `${capBtn}${cb}${stp('cap', fmtC(c.cap || 300), 'Tiempo máx.')}${pa}</div><div class="note" style="text-align:center">Hacen todas las vueltas que puedan en ${fmt(c.cap || 300)}, cada uno a su ritmo.</div>`;
+  if (md === 't') return `${capBtn}${cb}${stp('cap', fmtC(c.cap || 300), 'Tiempo máx.')}${c.obj ? stp('vueltas', String(c.vueltas || 1), 'Vueltas') : ''}${pa}</div>${bl.par ? `<div class="row" style="justify-content:center;margin:6px 0"><button class="btn sm" data-par="${bi}">👥 ${bl.parejas?.length ? 'Cambiar parejas' : 'Armar parejas'}</button></div>` : ''}<div class="note" style="text-align:center">${c.obj ? txtCap(bl) + '. Si terminan antes, tocá ⏭.' : `Hacen todas las vueltas que puedan en ${fmt(c.cap || 300)}, cada uno a su ritmo.`}</div>`;
   if (bl.k === 'cont') return `${capBtn}${cb}${stp('each', fmtC(c.each), 'Trabajo')}${stp('r', fmt0(c.r || 0), 'Descanso')}${conVueltas(bl) ? stp('vueltas', String(c.vueltas || 1), 'Vueltas') : ''}${pa}</div>`;
   if (bl.k === 'rounds') return `${cb}${stp('w', fmtC(c.w), 'Trabajo')}${stp('r', fmt0(c.r), 'Descanso')}${pa}</div>`;
   return `${cb}${stp('w', fmtC(c.w), 'Trabajo')}${stp('r', fmt0(c.r), 'Descanso')}${stp('vueltas', String(c.vueltas), 'Vueltas')}${c.vueltas > 1 ? stp('rv', fmt0(c.rv ?? PAUSA()), 'Desc. vueltas') : ''}${pa}</div>`;
@@ -1119,18 +1142,20 @@ function cfgTxt(bl) {
   if (bl.k === 'esc10') return `Escalera de ${escR(bl)} · 3 estaciones (bolsa + físico) · ${c.vueltas || 1} vuelta${(c.vueltas || 1) > 1 ? 's' : ''} · cronómetro por alumno`;
   if (bl.k === 'circuito') return `${c.ind ? 'Individual' : 'En parejas'} · ${c.rondas || 1} ${c.ind ? ((c.rondas || 1) > 1 ? 'vueltas' : 'vuelta') : ((c.rondas || 1) > 1 ? 'rondas' : 'ronda')} · hasta ${fmt(c.w)} cada uno · ${fmt(c.r)} de preparación`;
   if (bl.k === 'pausa') return bl.f === 'prep' ? `${fmt(c.each)} para prepararse` : `${fmt(c.each)} para ponerse vendas y guantes`;
-  if (capCont(bl)) return modoCont(bl) === 't' ? `Todas las vueltas que puedan en ${fmt(c.cap || 300)}` : `${vueltasCont(bl)} vueltas a su ritmo`;
+  if (capCont(bl)) return modoCont(bl) === 't' ? txtCap(bl) : `${vueltasCont(bl)} vueltas a su ritmo`;
   if (bl.k === 'cont' || (!bl.k && (bl.b === 'cal' || bl.b === 'calma'))) return `${fmt(c.each)} cada ejercicio (${bl.items.length} ejercicios)${vueltasCont(bl) > 1 ? ` · ${vueltasCont(bl)} vueltas` : ''}`;
   if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) return `Rounds de ${fmt(c.w)} con ${fmt(c.r)} de descanso`;
   return `${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · ${c.vueltas} vueltas`;
 }
 // vueltas en la entrada en calor (no en movimiento articular ni soga)
-const conVueltas = bl => bl.k === 'cont' && bl.b === 'cal' && bl.f !== 'soga' && bl.t !== 'Movimiento articular';
+const conVueltas = bl => bl.k === 'cont' && (bl.b === 'cal' || bl.libre) && bl.f !== 'soga' && bl.t !== 'Movimiento articular';
 const vueltasCont = bl => conVueltas(bl) ? Math.max(1, bl.cfg?.vueltas || 1) : 1;
 // entrada en calor por tiempo máximo: un solo reloj, cada uno hace las vueltas a su ritmo (no importa cuántos son ni los materiales)
 // modo de la entrada en calor: 'e' tiempo por ejercicio · 'v' por cantidad de vueltas (cada uno a su ritmo) · 't' por tiempo máximo (todas las vueltas que puedan)
 const modoCont = bl => conVueltas(bl) && ['v', 't'].includes(bl.cfg?.modo) ? bl.cfg.modo : 'e';
 const capCont = bl => modoCont(bl) !== 'e';
+// tope de tiempo: con objetivo de vueltas (cfg.obj) o todas las que puedan
+const txtCap = bl => bl.cfg.obj ? `${vueltasCont(bl)} vuelta${vueltasCont(bl) > 1 ? 's' : ''} a su ritmo, máximo ${fmt(bl.cfg.cap || 300)}` : `Todas las vueltas que puedan en ${fmt(bl.cfg.cap || 300)}`;
 const estimV = bl => Math.max(60, vueltasCont(bl) * bl.items.length * (bl.cfg.each || 30));
 const wIt = (bl, it) => it.w ?? (bl.k === 'cont' || (bl.cfg.each && !bl.cfg.w) ? bl.cfg.each : bl.cfg.w);
 function dosis(bl, it) { const c = bl.cfg; if (bl.k === 'emom') return `x ${it.reps || 10} c/minuto`; if (bl.k === 'esc10') return bl.inv ? '10 → 1' : '1 → 10'; if (bl.k === 'circuito') return `${c.rondas || 1} × ${fmtC(c.w)} c/u`; if (bl.k === 'rounds' || (!bl.k && bl.b === 'tec')) { const r = it.rounds || 1; return `${r} × ${fmtC(wIt(bl, it))}`; } if (c.each) return fmtC(wIt(bl, it)); return `${fmtC(wIt(bl, it))} × ${c.vueltas}`; }
@@ -1558,9 +1583,9 @@ function textoClase(d) {
     if (bl.k === 'circ') L.push(`_⏲️ ${fmt(c.w)} trabajo / ${fmt(c.r)} descanso · 🔁 ${c.vueltas} vueltas_`);
     if (bl.k === 'circuito') { L.push(`_${c.ind ? '👤 Individual' : '👥 En parejas'} · 🔁 ${c.rondas || 1} ${c.ind ? ((c.rondas || 1) > 1 ? 'vueltas' : 'vuelta') : ((c.rondas || 1) > 1 ? 'rondas' : 'ronda')}_`); (exById(bl.items[0]?.id)?.est || []).forEach((x, j) => L.push(`${j + 1}. ${x.n}${x.x ? ' *(' + x.x + ')*' : ''}`)); return; }
     if (bl.k === 'emom') L.push(`_⏰ Cada minuto: repeticiones y descanso lo que sobra · 🔁 ${c.vueltas || 1} vueltas_`);
-    if (capCont(bl)) L.push(modoCont(bl) === 't' ? `_⌛ Todas las vueltas que puedan en ${fmt(c.cap || 300)}_` : `_🔁 ${vueltasCont(bl)} vueltas a su ritmo_`); else if (bl.k === 'cont' && vueltasCont(bl) > 1) L.push(`_🔁 ${vueltasCont(bl)} vueltas_`);
+    if (capCont(bl)) L.push(modoCont(bl) === 't' ? `_⌛ ${txtCap(bl)}_` : `_🔁 ${vueltasCont(bl)} vueltas a su ritmo_`); else if (bl.k === 'cont' && vueltasCont(bl) > 1) L.push(`_🔁 ${vueltasCont(bl)} vueltas_`);
     if (bl.k === 'rounds') L.push(`_🔔 Rounds de ${fmt(c.w)} / ${fmt(c.r)} descanso_`);
-    bl.items.forEach(it => { const e = exById(it.id); L.push(`▪️ ${e?.n || it.n || it.id}${pesoSug(e, d.carga, 1) ? ` (🏋️ ${pesoSug(e, d.carga, 1)})` : ''}${bl.k === 'cont' && c.each ? ' – ' + fmt(c.each) : bl.k === 'rounds' && (it.rounds || 1) > 1 ? ` (${it.rounds} rounds)` : bl.k === 'emom' ? ` – x${it.reps || 10}` : ''}`); });
+    bl.items.forEach(it => { const e = exById(it.id); L.push(`▪️ ${e?.n || it.n || it.id}${pesoSug(e, d.carga, 1) ? ` (🏋️ ${pesoSug(e, d.carga, 1)})` : ''}${bl.k === 'cont' && c.each && !capCont(bl) ? ' – ' + fmt(c.each) : bl.k === 'rounds' && (it.rounds || 1) > 1 ? ` (${it.rounds} rounds)` : bl.k === 'emom' ? ` – x${it.reps || 10}` : ''}`); });
     L.push(''); });
   if (Array.isArray(d.presentes) && d.presentes.length) { L.push(`🥋 *Vinieron:* ${d.presentes.join(', ')}`); L.push(''); }
   L.push('💪 ¡Buen entrenamiento! 🔥');
@@ -1743,6 +1768,7 @@ function render() {
   if (S.difMode) { $('#main').innerHTML = vDif(); hookAnims($('#main')); return; }
   if (!sembrarClase24._k) sembrarClase24();
   if (!sembrarClase17._k) sembrarClase17();
+  if (!sembrarClase22._k) sembrarClase22();
   $('#main').innerHTML = { clase: vClase, timer: vTimer, hist: () => igPendHtml() + vHist(), banco: vBanco, mat: vMat, alum: vAlum }[S.tab]();
   hookAnims($('#main'));
 }
@@ -1819,6 +1845,19 @@ const EX_CODE = [
   { id: 'guanteo_encadenamiento', ovv: 100, a: 'sparring', b: 'tec', p: 'guanteo', nv: 1, on: true, m: [], n: 'Guanteo de encadenamiento', d: 'De a dos, a ritmo suave: cada uno responde a la técnica del otro encadenando un contraataque, sin cortar el ida y vuelta.' },
   { id: 'guanteo_aro_manos', ovv: 100, a: 'sparhands', b: 'tec', p: 'guanteo', nv: 1, on: true, m: ['aros'], n: 'Guanteo solo manos con un pie en el aro', d: 'Guanteo solo de puños con un pie adentro de un aro en el piso: ese pie no sale del aro, obliga a usar cintura, pivotes y distancia.' },
   { id: 'bolsa_libre', ovv: 100, a: 'bagcombo', b: 'tec', p: 'golpes', nv: 1, on: true, m: ['bolsa'], n: 'Round de bolsa', d: 'Round completo en la bolsa a ritmo de pelea: golpes, patadas, rodillas y desplazamientos.' },
+  // clase del martes 22/12 (los par_ van pausados: son del físico en parejas y no entran en las clases que se generan solas)
+  { id: 'par_12_ida', ovv: 100, b: 'fis', p: 'cardio', a: 'straights', nv: 1, on: false, m: [], n: '1-2 yendo y viniendo', d: 'En parejas: jab y cross avanzando a la ida y a la vuelta.' },
+  { id: 'par_rodillas_clinch', ovv: 100, b: 'fis', p: 'cardio', a: 'clinch', nv: 1, on: false, m: [], n: 'Rodillas en clinch x 10 (2 es 1)', d: 'En parejas, agarrados en clinch: una rodilla con cada pierna cuenta como 1.' },
+  { id: 'par_abd_cortitos', ovv: 100, b: 'core', p: 'core', a: 'crunch', nv: 1, on: false, m: [], n: 'Abdominales cortitos', d: 'Boca arriba, rodillas flexionadas: subir solo los hombros, recorrido corto.' },
+  { id: 'par_abd_punio', ovv: 100, b: 'core', p: 'core', a: 'situp', nv: 1, on: false, m: [], n: 'Abdominales chocando puño', d: 'En parejas, enfrentados: subir y chocar puños con el compañero arriba.' },
+  { id: 'par_flex_punio', ovv: 100, b: 'fis', p: 'emp', a: 'clap', nv: 1, on: false, m: [], n: 'Flexiones chocando puño', d: 'En parejas, enfrentados: hacer la flexión y arriba chocar puños con el compañero, alternando la mano.' },
+  { id: 'par_middle', ovv: 100, b: 'fis', p: 'cardio', a: 'kickonly', nv: 1, on: false, m: [], n: 'Middle kick x 10 de cada pierna', d: 'En parejas: 10 middle kicks con una pierna y 10 con la otra.' },
+  { id: 'par_frontal', ovv: 100, b: 'fis', p: 'cardio', a: 'teep', nv: 1, on: false, m: [], n: 'Patada frontal x 10 de cada pierna', d: 'En parejas: 10 frontales con una pierna y 10 con la otra.' },
+  { id: 'par_sent_salto', ovv: 100, b: 'fis', p: 'inf', a: 'jumpsquat', nv: 1, on: false, m: [], n: 'Sentadillas con salto x 10', d: 'Sentadilla completa y salto; caer suave con las rodillas flexionadas.' },
+  { id: 'par_middle_ida', ovv: 100, b: 'fis', p: 'cardio', a: 'kickslow', nv: 1, on: false, m: [], n: 'Middle kick yendo y viniendo', d: 'En parejas: a la ida tira uno y a la vuelta tira el otro. Una pasada con cada pierna.' },
+  { id: 'tec_combo_manos_def', ovv: 100, b: 'tec', p: 'defensa', a: 'atdefm', nv: 1, on: true, m: [], n: 'Combo de manos y defensa', d: 'De a dos: uno tira el combo de manos y el otro lo defiende. Se cambia a mitad del round.' },
+  { id: 'guanteo_boxeo', ovv: 100, b: 'tec', p: 'guanteo', a: 'sparhands', nv: 1, on: true, m: [], n: 'Guanteo de boxeo (opcional: un pie en el aro)', d: 'Guanteo solo de puños. Opcional: con un pie adentro de un aro en el piso.' },
+  { id: 'paos_o_foco', ovv: 100, b: 'tec', p: 'combo', a: 'kickcross', nv: 1, on: true, m: ['paos'], n: 'Round de paos o foco', d: 'Round completo con paos o foco: el compañero marca y se responde a ritmo de pelea.' },
 ];
 // ejercicios sacados desde el código (quedó una sola soga)
 const BORR_CODE = ['soga_trote', 'soga_boxer', 'soga_cruzada', 'soga_lateral', 'soga_rodillas', 'soga_unpie', 'soga_rapida', 'esc_lateral', 'esc_icky', 'esc_unpie', 'esc_inout', 'esc_carioca', 'escalera_sprint', 'escalera_saltos_lat', 'esc_fis', 'dif_venda'];
@@ -2117,10 +2156,13 @@ function timeline(d, pedir) {
     if (k === 'circuito') { const e = exById(bl.items[0]?.id); if (!e) return; const R = c.rondas || 1, Q = c.ind ? 1 : 2; for (let v = 1; v <= R; v++) for (let q = 1; q <= Q; q++) { T.push({ f: 'work', s: c.w, n: e.n, a: e.est?.[0]?.a || e.a, m: [], est: e.est || [], blk: B, sub: c.ind ? (R > 1 ? `Vuelta ${v} de ${R}` : '') : `${R > 1 ? `Ronda ${v} de ${R} · ` : ''}Integrante ${q}` }); if (v < R || q < Q) T.push({ f: 'rest', s: c.r, n: c.ind ? 'Preparación' : 'Cambio de pareja', blk: B, keep: 1 }); } return; }
     const items = bl.items.map(it => ({ it, e: exById(it.id) })).filter(x => x.e); if (!items.length) return;
     if (k === 'emom') { const R = c.vueltas || 1, n = items.length; for (let v = 1; v <= R; v++) items.forEach(({ e, it }, ix) => T.push({ f: 'work', s: c.w || 60, n: `${it.reps || 10} ${e.n}`, a: e.a, m: e.m || [], blk: B, sub: `Minuto ${(v - 1) * n + ix + 1} de ${R * n}` })); return; }
-    if (capCont(bl)) { const V = vueltasCont(bl), tm = modoCont(bl) === 't', s = durBloque(bl); T.push({ f: 'work', s, n: B, a: items[0].e.a, m: [], blk: B, sub: tm ? `Todas las vueltas que puedan · ${fmt(s)}` : `${V} vueltas a su ritmo`, lst: items.map(x => x.e.n), vu: tm ? 0 : V, say: tm ? `${B}. Todas las vueltas que puedan en ${Math.round(s / 60)} minutos.` : `${B}. ${V} vueltas a su ritmo.` }); return; }
+    // físico en parejas: al llegar pide armar las parejas y la cantidad de vueltas; después cada pareja marca sus vueltas
+    if (bl.par && capCont(bl) && pedir) { T.push({ f: 'work', s: durBloque(bl), n: B, a: null, m: [], blk: B, sub: 'Armá las parejas', pedirPar: d.bloques.indexOf(bl) }); return; }
+    if (bl.par && capCont(bl) && bl.parejas?.length) { T.push({ f: 'work', s: durBloque(bl), tope: modoCont(bl) === 't' ? 1 : 0, rv: 0, ind: 1, n: B, a: null, m: [], pares: bl.parejas.map(p => [p.join(' – ')]), rondas: vueltasCont(bl), vu: vueltasCont(bl), lst: items.map(x => x.e.n), blk: B, sub: '', esc: items.map((x, i) => `<b>${i + 1}.</b> ${esc(x.e.n)}`).join('<br>') }); return; }
+    if (capCont(bl)) { const V = vueltasCont(bl), tm = modoCont(bl) === 't', s = durBloque(bl); T.push({ f: 'work', s, n: B, a: items[0].e.a, m: [], blk: B, sub: tm ? (c.obj ? txtCap(bl) : `Todas las vueltas que puedan · ${fmt(s)}`) : `${V} vueltas a su ritmo`, lst: items.map(x => x.e.n), vu: tm && !c.obj ? 0 : V, say: tm && c.obj ? `${B}. ${txtCap(bl)}.` : tm ? `${B}. Todas las vueltas que puedan en ${Math.round(s / 60)} minutos.` : `${B}. ${V} vueltas a su ritmo.` }); return; }
     if (k === 'cont') { const V = vueltasCont(bl); for (let v = 1; v <= V; v++) items.forEach(({ e, it }, ix) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: V > 1 ? `Vuelta ${v} de ${V}` : fmt(c.each) }); if (c.r > 0 && (ix < items.length - 1 || v < V)) T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); }); }
     else if (k === 'rounds') { const tot = items.reduce((a, x) => a + (x.it.rounds || 1), 0); let i = 0;
-      items.forEach(({ e, it }) => { for (let r = 1; r <= (it.rounds || 1); r++) { i++; T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Round ${i} de ${tot}`, inter: e.id === 'bolsa_intercalada', combo: bl.f === 'guanteo' || /^Ataque y defensa/.test(e.n) ? null : /^Técnica: /.test(e.n) ? 'fijo:' + e.n.replace(/^Técnica: /, '').replace(/ \+ /g, ', ') : ((e.m || []).includes('foco') ? 'manos' : 'todo') }); T.push({ f: 'rest', s: c.r, n: 'Descanso', blk: B }); } }); }
+      items.forEach(({ e, it }) => { for (let r = 1; r <= (it.rounds || 1); r++) { i++; T.push({ f: 'work', s: wIt(bl, it), n: e.n, a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Round ${i} de ${tot}`, inter: e.id === 'bolsa_intercalada', combo: bl.f === 'guanteo' || /^(Ataque y defensa|Combo de manos)/.test(e.n) ? null : /^Técnica: /.test(e.n) ? 'fijo:' + e.n.replace(/^Técnica: /, '').replace(/ \+ /g, ', ') : ((e.m || []).includes('foco') ? 'manos' : 'todo') }); T.push({ f: 'rest', s: c.r, n: 'Descanso', blk: B }); } }); }
     else for (let v = 1; v <= c.vueltas; v++) { items.forEach(({ e, it }) => { T.push({ f: 'work', s: wIt(bl, it), n: e.n + (pesoSug(e, d.carga, 1) ? ` · ${pesoSug(e, d.carga, 1)}` : ''), a: e.a, m: e.m || [], h: e.iso ? (e.hp ?? 1) + 1 : 0, blk: B, sub: `Vuelta ${v} de ${c.vueltas}` }); T.push({ f: 'rest', s: c.r, n: 'Pausa', blk: B }); }); if (v < c.vueltas) T.push({ f: 'rest', s: c.rv ?? PAUSA(), n: 'Descanso entre vueltas', blk: B, keep: 1 }); }
   });
   // une descansos consecutivos y saca el último descanso de cada bloque antes de cambiar
@@ -2200,7 +2242,7 @@ function abrirLive(segs, titulo, cfgTxt, esClase) {
   AC(); iniciarSeg(); live.run = true; startTick(); updPlay();
 }
 function restante() { return live.left + live.segs.slice(live.i + 1).reduce((a, s) => a + s.s, 0); }
-function setFase(f) { live.fase = f; $('#live').className = 'on ' + f + (live.pm && f === 'work' ? ' pares' : '') + (live.big ? ' big' : '') + (live.big && live.ctl ? ' ctl' : '') + (live.lista || live.segs?.[live.i]?.lst ? ' lista' : ''); if (live.lista || live.segs?.[live.i]?.lst) pintarLista(); }
+function setFase(f) { live.fase = f; $('#live').className = 'on ' + f + (live.pm && f === 'work' ? ' pares' : '') + (live.big ? ' big' : '') + (live.big && live.ctl ? ' ctl' : '') + (live.lista || (live.segs?.[live.i]?.lst && !live.segs[live.i].pares) ? ' lista' : ''); if (live.lista || live.segs?.[live.i]?.lst) pintarLista(); }
 // lista de la clase durante la reproducción: todos los bloques con sus ejercicios, marcando por dónde va
 function pintarLista() { const el = $('#lv-list'); if (!el || !live.segs) return; const G = [], cur = live.segs[live.i]; let pos = -1;
   live.segs.forEach((s, k) => { if (s.f !== 'work') return; const b = s.blk || live.titulo; let g = G[G.length - 1]; if (!g || g.b !== b) G.push(g = { b, it: [], k0: k, k1: k }); g.k1 = k; if (s.vu) g.vu = s.vu; (s.lst || [s.n]).forEach(nm => { let it = g.it.find(x => x.n === nm); if (!it) g.it.push(it = { n: nm, ks: [] }); it.ks.push(k); }); });
@@ -2256,7 +2298,7 @@ function pintarEst() { const s = live.segs[live.i], E = s.est, j = live.est, x =
 function sigEst() { const s = live.segs[live.i]; if (!s?.est || live.est < 0) return; bell(1);
   if (live.est < s.est.length - 1) { live.est++; pintarEst(); const x = s.est[live.est]; hablar(`${x.n}.`); }
   else if (live.i < live.segs.length - 1) { live.i++; iniciarSeg(); if (live.run) startTick(); } else finLive(); }
-function pintarT() { const s = live.segs[live.i]; if (!s) return; $('#lv-time').textContent = s.f === 'work' && (s.pares || s.crono) ? mmss(s.s - live.left) : mmss(live.left); if (live.pm) pintarPar(); $('#lv-bar div').style.width = (100 * (1 - live.left / s.s)) + '%'; $('#lv-tot').textContent = 'Total ' + mmss(restante()); }
+function pintarT() { const s = live.segs[live.i]; if (!s) return; $('#lv-time').textContent = s.f === 'work' && ((s.pares && !s.tope) || s.crono) ? mmss(s.s - live.left) : mmss(live.left); if (live.pm) pintarPar(); $('#lv-bar div').style.width = (100 * (1 - live.left / s.s)) + '%'; $('#lv-tot').textContent = 'Total ' + mmss(restante()); }
 function pedirParLive() { const s = live.segs[live.i], bi = s?.pedirPar, bl = S.draft?.bloques[bi]; if (!bl || !live.on) return;
   (bl.cfg.ind || bl.k === 'esc10' ? elegirPersonas : editarParejas)(bi, () => { const T = timeline(S.draft), j = T.findIndex(x => x.pares && x.blk === s.blk); if (j < 0) return; live.segs = [...live.segs.slice(0, live.i), ...T.slice(j)]; iniciarSeg(); live.run = true; startTick(); updPlay(); }); }
 function startTick() { clearInterval(live.tick); live.last = Date.now(); live.tick = setInterval(() => {
