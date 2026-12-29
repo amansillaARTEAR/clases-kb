@@ -835,9 +835,19 @@ function claseProfe29() { const enMar = (horAct().dias || [2, 4]).includes(2), s
     { b: 'tec', t: 'Sombra', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60 }, items: it(['sombra_tecnica', 'c29_sombra'], { rounds: 2 }) },
     // junto: todos los ejercicios en cada minuto, con aviso a los 30 segundos
     { b: 'fis', t: '⏰ EMOM 10 minutos', k: 'emom', g: 'emom', junto: 1, cfg: { w: 60, vueltas: 10, pa: 60 }, items: [...it(['burpees', 'c29_burpees'], { reps: 8 }), ...it(['sent_libre', 'c29_sent'], { reps: 10 }), ...it('gto_disco', { reps: 10 })] },
-    { b: 'tec', t: 'Técnica: combo', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 60 }, items: [...it('tec_combo_higado'), ...it('tec_combo_higado_low')] }];
+    { b: 'tec', t: 'Técnica: combo', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 60 }, items: [...it('tec_combo_higado'), ...it('tec_combo_higado_low')] }, guanteos29()];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
+// guanteos del martes 29/12: 1 de encadenamiento, 3 normales y 1 de boxeo
+function guanteos29() { const it = (id, rounds) => exById(id) ? [{ id, b: exById(id).b, f: null, rounds }] : [];
+  const bl = { b: 'tec', t: 'Guanteos', k: 'rounds', f: 'guanteo', cfg: { w: 180, r: 60 }, items: [...it('guanteo_encadenamiento', 1), ...it('guanteo_libre', 3), ...it('guanteo_boxeo', 1)] }; bl.min = Math.round(durBloque(bl) / 60); return bl; }
+// suma los guanteos a la clase de hoy ya cargada, sin tocar los demás bloques (una sola vez, y solo si todavía no tiene)
+function sumarGuanteo29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || new Date() >= new Date(2026, 11, 30) || localStorage.getItem('kb_guanteo29') || !S.plan || S.edPlan || !exById('guanteo_libre') || !exById('guanteo_boxeo')) return;
+  const p = S.plan.find(x => /^p20261229_(.*_)?profe$/.test(x._id)); if (!p) return; sumarGuanteo29._k = 1;
+  _fdb.doc('plan/' + p._id).get({ source: 'server' }).then(s => { if (!s.exists) return; const d = _dec(s.data()), B = d.bloques || []; if (B.some(b => b.f === 'guanteo')) return;
+    let i = B.map(b => b.f === 'tecsin').lastIndexOf(true); if (i < 0) i = B.length - 1; B.splice(i + 1, 0, guanteos29());
+    return S.db.doc('plan/' + p._id).update({ bloques: JSON.parse(JSON.stringify(B)), dur: durTotal(B) }).then(() => toast('🥊 Sumé los guanteos a la clase de hoy (martes 29). Volvé a abrirla desde Próximas clases planificadas.')); })
+    .then(() => localStorage.setItem('kb_guanteo29', 1)).catch(e => { console.error(e); toast('No pude sumar los guanteos: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
 function sembrarClase29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2026, 11, 30) || localStorage.getItem('kb_seed1229b') || S.sedes === undefined || !S.plan) return;
   if (!exById('tec_combo_higado')) return; sembrarClase29._k = 1;
   const c = JSON.parse(JSON.stringify(claseProfe29())), ref = _fdb.doc('plan/p20261229_profe'), viejo = (S.plan || []).find(p => /^p20261229_.*_profe$/.test(p._id));
@@ -1753,6 +1763,7 @@ function render() {
   if (!sembrarClase17._k) sembrarClase17();
   if (!sembrarClase22._k) sembrarClase22();
   if (!sembrarClase29._k) sembrarClase29();
+  if (!sumarGuanteo29._k) sumarGuanteo29();
   $('#main').innerHTML = { clase: vClase, timer: vTimer, hist: () => igPendHtml() + vHist(), banco: vBanco, mat: vMat, alum: vAlum }[S.tab]();
   hookAnims($('#main'));
 }
