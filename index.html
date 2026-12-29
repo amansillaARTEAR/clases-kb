@@ -549,6 +549,7 @@ const ANIM = {
  dragon:A('DFU DFD',1), bridge:A('BRGD BRGU',.8), snatch:A('DLB DLT OVH DLT',.4), slam:A('OVH SQH',.45), pistol:A('PST PSB',.9), pike:A('PKU PKD',.7), sideplank:A('SPL SPL2',1.1),
  bandrow:A('BR1 BR2',.65,['b_a:95:46']), bandpull:A('PA1 PA2',.6,['b_hands']), bandface:A('FP1 FP2',.6,['b_a:95:20']), bandpush:A('PUU PUD',.6,['b_back']), bandpress:A('BP1 BP2',.6,['b_feet']), bandsquat:A('BP1 BS2',.7,['b_feet']), banddl:A('DLB DLT',.7,['b_feet']), bandwalk:A('LW1 LW2 LW3 LW2',.4,['b_knees']), bandpallof:A('PP1 PP2',.8,['b_a:3:40']), bandchop:A('WB1 WB2',.6,['b_a:3:6']), bandshadow:A('GU JAB GU CRO GU',.3,['b_a:3:40']),
  bagmix:A('GU JAB GU CRO GU PUU PUD PUU GU JAB GU CRO GU SUD SUU SUD GU JAB GU CRO GU SQT SQB SQT',.3,['bolsa']), wallhs:A('HS1 HS2',1,['pared']), skiband:A('SE1 SEM SE2 SEM',.4,['b_a:96:-10']), atdefm:A('GU JAB CRO JAB CRO GU BOB GU SLIP GU BOB GU',.3,['rival']), sparhands:A('GU JAB GU BOB GU CRO GU SLIP GU',.32,['rival']), jucrk:A('GU JAB GU UPC GU CRO GU KNE GU',.32), jucrkb:A('GU JAB GU UPC GU CRO GU KB1 KB2 GU',.3), escback:A('QF1 QF2 QF1 QF2 LT1 LT2 LT3 LT2',.2,['escalera']), escpunch:A('QF1 QF2 QF1 QF2 GU JAB GU CRO GU',.2,['escalera']),
+ comboh:A('GU JAB GU JAB CRO UPC HOK GU KNE GU',.34), combohl:A('GU JAB GU JAB CRO UPC HOK GU KNE GU JAB CRO JAB GU KIKL GU',.34),
  stretch:A('ST STR STR',1.2), quad:A('QST QST2',1.5), armstretch:A('ARMS ARMS2',1.5), breathe:A('ST ARMB',1.6),
 };
 const ANIM_NAMES = Object.keys(ANIM);
@@ -873,11 +874,12 @@ function claseProfe29() { const sd = sedes()[0], h = (sd.horarios || []).find(x 
     { b: 'calma', t: 'Estiramiento', k: 'cont', cfg: { each: 300 }, items: it('estir_general') },
     { b: 'tec', t: 'Sombra', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60 }, items: it('sombra_tecnica', { rounds: 2 }) },
     // junto: todos los ejercicios en cada minuto, con aviso a los 30 segundos
-    { b: 'fis', t: '⏰ EMOM 10 minutos', k: 'emom', g: 'emom', junto: 1, cfg: { w: 60, vueltas: 10, pa: 60 }, items: [...it('burpees', { reps: 8 }), ...it('sent_libre', { reps: 10 }), ...it('gto_disco', { reps: 10 })] }];
+    { b: 'fis', t: '⏰ EMOM 10 minutos', k: 'emom', g: 'emom', junto: 1, cfg: { w: 60, vueltas: 10, pa: 60 }, items: [...it('burpees', { reps: 8 }), ...it('sent_libre', { reps: 10 }), ...it('gto_disco', { reps: 10 })] },
+    { b: 'tec', t: 'Técnica: combo', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 60 }, items: [...it('tec_combo_higado'), ...it('tec_combo_higado_low')] }];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
 function sembrarClase29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2026, 11, 30) || localStorage.getItem('kb_seed1229') || S.sedes === undefined || !S.plan || !S._planSrv) return;
-  if (!['estir_general', 'sombra_tecnica', 'burpees', 'sent_libre', 'gto_disco'].every(id => exById(id))) return; localStorage.setItem('kb_seed1229', 1); sembrarClase29._k = 1;
+  if (!['estir_general', 'sombra_tecnica', 'burpees', 'sent_libre', 'gto_disco', 'tec_combo_higado'].every(id => exById(id))) return; localStorage.setItem('kb_seed1229', 1); sembrarClase29._k = 1;
   const c = claseProfe29(), id = 'p20261229_' + c.sede + '_' + c.hor + '_profe'; // id propio: no pisa otra clase planificada para hoy
   if (S.plan.some(p => p._id === id)) return;
   serial(() => S.db.doc('plan/' + id).set(JSON.parse(JSON.stringify(c))));
@@ -1882,6 +1884,8 @@ const EX_CODE = [
   { id: 'burpees', b: 'fis', p: 'cardio', a: 'burpee', nv: 2, on: false, m: [], n: 'Burpees', d: 'Manos al piso, pies atrás, pecho abajo, volver y saltar.' },
   { id: 'sent_libre', b: 'fis', p: 'inf', a: 'squat', nv: 1, on: false, m: [], n: 'Sentadillas', d: 'Sentadilla completa sin peso, talones apoyados y pecho arriba.' },
   { id: 'gto_disco', ovv: 100, b: 'fis', p: 'trac', a: 'snatch', nv: 2, on: true, m: ['discos'], n: 'Ground to overhead con disco', d: 'Disco en el piso entre los pies: levantarlo con la espalda recta y llevarlo en un solo movimiento hasta arriba de la cabeza, brazos estirados. Volver a apoyarlo en el piso.' },
+  { id: 'tec_combo_higado', ovv: 100, b: 'tec', p: 'combo', a: 'comboh', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla adelantada', d: 'Combo completo volviendo a guardia. Se cambia a mitad del round.' },
+  { id: 'tec_combo_higado_low', ovv: 100, b: 'tec', p: 'combo', a: 'combohl', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla adelantada + recto + cross + recto + low kick', d: 'El combo del round anterior y, sin cortar, recto, cross, recto y low kick. Se cambia a mitad del round.' },
 ];
 // ejercicios sacados desde el código (quedó una sola soga)
 const BORR_CODE = ['soga_trote', 'soga_boxer', 'soga_cruzada', 'soga_lateral', 'soga_rodillas', 'soga_unpie', 'soga_rapida', 'esc_lateral', 'esc_icky', 'esc_unpie', 'esc_inout', 'esc_carioca', 'escalera_sprint', 'escalera_saltos_lat', 'esc_fis', 'dif_venda'];
