@@ -869,6 +869,8 @@ function sembrarClase29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.ba
     toast('📅 Cargué la clase de hoy (martes 29) en Próximas clases planificadas · 📍 ' + grupoTxt(sedes().find(x => x.id === c.sede) || sedeAct(), ((sedes().find(x => x.id === c.sede) || {}).horarios || []).find(x => x.id === c.hor) || horAct())); })
     .catch(e => { console.error(e); toast('No pude cargar la clase de hoy: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
 // clase calisténica del jueves 31/12 (se carga una sola vez como clase planificada): físico 4 x 3 sin materiales
+// técnica del jueves 31: todo el combo del martes 29 en una sola secuencia, 2 rounds
+function tecnica31() { return { b: 'tec', t: 'Técnica: combo completo', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 0 }, items: [{ id: 'c31_combo', b: 'tec', f: null, rounds: 2 }] }; }
 function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), sd = enJue ? sedeAct() : sedes()[0], h = enJue ? horAct() : (sd.horarios || []).find(x => (x.dias || [2, 4]).includes(4)) || (sd.horarios || [])[0] || { id: horAct().id, hora: '20:00' };
   const [hh, mi] = (h.hora || '20:00').split(':').map(Number), f = new Date(2026, 11, 31, hh || 20, mi || 0);
   const it = (ids, extra = {}) => { const id = [].concat(ids).find(exById), e = exById(id); return e ? [{ id, b: e.b, f: null, rounds: 1, ...extra }] : []; };
@@ -882,9 +884,16 @@ function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), s
       ...inf('c31_sent_prof'), ...inf('c31_cosaca'), ...inf('c31_nordico'), ...inf('c31_skater'),
       ...core('c31_cadera'), ...core('c31_plancha_larga'), ...core('c31_bici'), ...core('c31_vup_piernas')] },
     ...postEmom29(),
-    { b: 'tec', t: 'Técnica: ataque y defensa', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 0 }, items: [...it('tec_atdef_manos'), ...it('tec_atdef_piernas')] }, guanteos29(), estirFinal29()];
+    tecnica31(), guanteos29(), estirFinal29()];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
+// cambia solo la técnica en la clase del jueves 31 ya cargada, sin tocar los demás bloques (una sola vez, y solo si sigue siendo la original)
+function ajustarTec31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_tec1231') || !S.plan || S.edPlan || !exById('c31_combo')) return;
+  const p = S.plan.find(x => /^p20261231_(.*_)?profe$/.test(x._id)); if (!p) return; ajustarTec31._k = 1;
+  _fdb.doc('plan/' + p._id).get({ source: 'server' }).then(s => { if (!s.exists) return; const B = _dec(s.data()).bloques || [], i = B.findIndex(b => (b.items || []).some(x => /^tec_atdef_/.test(x.id))); if (i < 0) return;
+    const t = tecnica31(); t.min = Math.round(durBloque(t) / 60); B[i] = t;
+    return S.db.doc('plan/' + p._id).update({ bloques: JSON.parse(JSON.stringify(B)), dur: durTotal(B) }).then(() => toast('🥊 Actualicé la técnica de la clase del jueves 31. Volvé a abrirla desde Próximas clases planificadas.')); })
+    .then(() => localStorage.setItem('kb_tec1231', 1)).catch(e => { console.error(e); toast('No pude actualizar la clase del jueves 31: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
 function sembrarClase31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_seed1231') || S.sedes === undefined || !S.plan) return;
   if (!exById('c31_flex_lenta')) return; sembrarClase31._k = 1;
   const c = JSON.parse(JSON.stringify(claseProfe31())), ref = _fdb.doc('plan/p20261231_profe');
@@ -1800,6 +1809,7 @@ function render() {
   if (!sembrarClase29._k) sembrarClase29();
   if (!sumarGuanteo29._k) sumarGuanteo29();
   if (!sembrarClase31._k) sembrarClase31();
+  if (!ajustarTec31._k) ajustarTec31();
   $('#main').innerHTML = { clase: vClase, timer: vTimer, hist: () => igPendHtml() + vHist(), banco: vBanco, mat: vMat, alum: vAlum }[S.tab]();
   hookAnims($('#main'));
 }
@@ -1899,6 +1909,7 @@ const EX_CODE = [
   { id: 'tec_combo_higado_low', ovv: 101, b: 'tec', p: 'combo', a: 'combohl', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla derecha + recto + cross + recto + low kick', d: 'El combo del round anterior y, sin cortar, recto, cross, recto y low kick. Se cambia a mitad del round.' },
   // clase calisténica del jueves 31/12 (pausados: no entran en las clases que se generan solas)
   { id: 'c31_soga', b: 'cal', p: 'cardio', a: 'rope', nv: 1, on: false, m: ['soga'], n: 'Soga', d: 'Trabajo libre de soga, a ritmo suave.' },
+  { id: 'c31_combo', b: 'tec', p: 'combo', a: 'combohl', nv: 2, on: false, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla derecha + recto + cross + recto + low kick', d: 'Todo el combo de la clase pasada en una sola secuencia, sin cortar, volviendo a guardia al final. Se cambia a mitad del round.' },
   { id: 'c31_flex_lenta', b: 'fis', p: 'emp', a: 'slowpush', nv: 2, on: false, m: [], n: 'Flexiones lentas con pausa', d: 'Bajar en 3 segundos, pausa de 1 segundo cerca del piso y subir controlado, cuerpo recto. Más fácil: con rodillas apoyadas.' },
   { id: 'c31_sent_prof', b: 'fis', p: 'inf', a: 'deepsquat', nv: 2, on: false, m: [], n: 'Sentadilla profunda', d: 'Bajar lo más abajo posible con los talones apoyados y el pecho arriba, y subir, a ritmo normal y parejo. Más fácil: bajar menos.' },
   { id: 'c31_cadera', b: 'core', p: 'core', a: 'hipthrustup', nv: 2, on: false, m: [], n: 'Elevación de cadera con impulso', d: 'Boca arriba, piernas hacia el techo y manos apoyadas al costado: impulsar la cadera hacia arriba despegando la cola del piso y bajar controlado. Más fácil: rodillas flexionadas.', z: ['lumbar'] },
