@@ -288,7 +288,7 @@ const PO = {
  DFU:"16,88 22,86 40,58 14,80 8,88 15,80 9,88 54,38 66,20 54,38 66,20",
  DFD:"16,88 22,86 46,80 14,80 8,88 15,80 9,88 66,78 86,76 66,78 86,76",
  BRGD:"14,88 22,88 46,90 30,92 38,94 31,92 39,94 60,74 70,94 60,74 70,94",
- PTP1:"85,63 78,66 46,80.0 76,79 82,69 79,80 79,94 30,87.0 14,94 30,87.0 14,94", PTP2:"85,63 78,66 46,80.0 78,80 78,94 76,79 82,69 30,87.0 14,94 30,87.0 14,94", SUPR:"16,78 25,82 54,88 38,79 27,85 38,79 27,85 72,86 92,82 72,86 92,82", SKL:"34,27 35,36 36,62 24,44 28,54 46,44 40,54 32,77 34,94 42,78 22,86", SKR:"66,27 65,36 64,62 54,44 60,54 76,44 72,54 58,78 78,86 68,77 66,94", SUP1:"40,58 42,68 54,88 54,65 68,62 53,64 59,56 66,72 76,94 66,72 76,94", SUP2:"40,58 42,68 54,88 52,64 58,56 54,65 68,62 66,72 76,94 66,72 76,94", BRGU:"14,88 23,87 46,72 30,92 38,94 31,92 39,94 62,68 70,94 62,68 70,94",
+ PTP1:"85,63 78,66 46,80.0 76,79 82,69 79,80 79,94 30,87.0 14,94 30,87.0 14,94", PTP2:"85,63 78,66 46,80.0 78,80 78,94 76,79 82,69 30,87.0 14,94 30,87.0 14,94", SUPR:"16,78 25,82 54,88 38,79 27,85 38,79 27,85 72,86 92,82 72,86 92,82", BRD1:"14,88 22,88 46,90 30,92 38,94 31,92 39,94 60,74 70,94 62,78 79,66", BRU1:"14,88 23,87 46,72 30,92 38,94 31,92 39,94 62,68 70,94 63,60 80,50", BRGU:"14,88 23,87 46,72 30,92 38,94 31,92 39,94 62,68 70,94 62,68 70,94",
  PSB:"58,36 55,45 42,68 64,46 74,48 64,48 74,50 58,72 52,94 62,66 84,64",
  PST:"50,14 50,24 50,54 58,36 68,36 58,38 68,38 49,74 48,94 60,70 76,72",
  PKU:"72,84 68,78 48,52 74,86 78,94 75,86 79,94 34,74 22,94 34,74 22,94",
@@ -546,7 +546,7 @@ const ANIM = {
  ohsquat:A('OVH OHB',.8), revcrunch:A('RC1 RC2',.6), triceps:A('TRI TRI',1.5), squatpunch:A('SQB SQT JAB CRO',.35), hoparm:A('ARMH ARMH',.2,['hulaarm']), legswing:A('LS1 LS2',.6),
  teepcross:A('GU TEP GU CRO GU',.38), jabteepkick:A('GU JAB GU TEP GU KIK GU',.36), teepkick:A('GU TEP GU KIK GU',.38), punchknee:A('GU JAB CRO KNE GU',.36), kneeelbow:A('CLN KNE CLN ELB GU',.38),
  kickcross:A('GU KIK GU CRO GU',.38), c1232:A('GU JAB CRO HOK CRO GU',.28), c112:A('GU JAB GU JAB CRO GU',.26), straights:A('JAB CRO',.18), jabbody:A('GU BJ GU JAB GU',.32), lungehold:A('LUB LUB',1.5),
- dragon:A('DFU DFD',1), bridge:A('BRGD BRGU',.8), planktap:A('PTP1 PUU PTP2 PUU',.35), supermanrow:A('SUPU SUPR',.7,['facedown']), skater:A('SKL SL2 SKR SL2',.35), situppunch:A('SUD SUU SUP1 SUP2 SUU',.35), snatch:A('DLB DLT OVH DLT',.4), slam:A('OVH SQH',.45), pistol:A('PST PSB',.9), pike:A('PKU PKD',.7), sideplank:A('SPL SPL2',1.1),
+ dragon:A('DFU DFD',1), bridge:A('BRGD BRGU',.8), planktap:A('PTP1 PUU PTP2 PUU',.6), supermanrow:A('SUPU SUPR',.7,['facedown']), bridge1:A('BRD1 BRU1 BRU1',.9), slowpush:A('PUU PUD PUD',1), slowpike:A('PKU PKD',1.2), snatch:A('DLB DLT OVH DLT',.4), slam:A('OVH SQH',.45), pistol:A('PST PSB',.9), pike:A('PKU PKD',.7), sideplank:A('SPL SPL2',1.1),
  bandrow:A('BR1 BR2',.65,['b_a:95:46']), bandpull:A('PA1 PA2',.6,['b_hands']), bandface:A('FP1 FP2',.6,['b_a:95:20']), bandpush:A('PUU PUD',.6,['b_back']), bandpress:A('BP1 BP2',.6,['b_feet']), bandsquat:A('BP1 BS2',.7,['b_feet']), banddl:A('DLB DLT',.7,['b_feet']), bandwalk:A('LW1 LW2 LW3 LW2',.4,['b_knees']), bandpallof:A('PP1 PP2',.8,['b_a:3:40']), bandchop:A('WB1 WB2',.6,['b_a:3:6']), bandshadow:A('GU JAB GU CRO GU',.3,['b_a:3:40']),
  bagmix:A('GU JAB GU CRO GU PUU PUD PUU GU JAB GU CRO GU SUD SUU SUD GU JAB GU CRO GU SQT SQB SQT',.3,['bolsa']), wallhs:A('HS1 HS2',1,['pared']), skiband:A('SE1 SEM SE2 SEM',.4,['b_a:96:-10']), atdefm:A('GU JAB CRO JAB CRO GU BOB GU SLIP GU BOB GU',.3,['rival']), sparhands:A('GU JAB GU BOB GU CRO GU SLIP GU',.32,['rival']), jucrk:A('GU JAB GU UPC GU CRO GU KNE GU',.32), jucrkb:A('GU JAB GU UPC GU CRO GU KB1 KB2 GU',.3), escback:A('QF1 QF2 QF1 QF2 LT1 LT2 LT3 LT2',.2,['escalera']), escpunch:A('QF1 QF2 QF1 QF2 GU JAB GU CRO GU',.2,['escalera']),
  comboh:A('GU JAB GU JAB CRO UPC HOK GU KNE GU',.34), combohl:A('GU JAB GU JAB CRO UPC HOK GU KNE GU JAB CRO JAB GU KIKL GU',.34),
@@ -912,23 +912,22 @@ function sembrarClase29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.ba
 function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), sd = enJue ? sedeAct() : sedes()[0], h = enJue ? horAct() : (sd.horarios || []).find(x => (x.dias || [2, 4]).includes(4)) || (sd.horarios || [])[0] || { id: horAct().id, hora: '20:00' };
   const [hh, mi] = (h.hora || '20:00').split(':').map(Number), f = new Date(2026, 11, 31, hh || 20, mi || 0);
   const it = (ids, extra = {}) => { const id = [].concat(ids).find(exById), e = exById(id); return e ? [{ id, b: e.b, f: null, rounds: 1, ...extra }] : []; };
-  // el del banco si está y no pide materiales; si no, el de respaldo (c31_)
   const pc = (ids, gr, fk) => { const id = ids.find(x => exById(x) && !(exById(x).m || []).length); return id ? [{ id, b: exById(id).b, f: fk, rounds: 1, gr }] : []; };
   const sup = (...ids) => pc(ids, 'Tren superior', 'sup'), inf = (...ids) => pc(ids, 'Tren inferior', 'inf'), core = (...ids) => pc(ids, 'Core', null);
   const B = [
     { b: 'cal', t: 'Movimiento articular', k: 'cont', cfg: { each: 30 }, items: ['art_cuello', 'art_hombros', 'art_brazos', 'art_munecas', 'art_cintura', 'art_cadera', 'art_rod_pecho', 'art_rod_hombro', 'art_elev_piernas', 'art_rodillas', 'art_tobillos'].flatMap(x => it(x)) },
     { b: 'cal', t: 'Soga', k: 'cont', f: 'soga', cfg: { each: 300 }, items: it(['soga_basico', 'c31_soga']) },
-    { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 20, r: 5, vueltas: 3, rv: 60 }, items: [
-      ...sup('flexiones_aplauso', 'c31_aplauso'), ...inf('tuck_jumps', 'c31_tuck'), ...core('v_ups', 'c31_vups'),
-      ...sup('c31_superman'), ...inf('c31_sent_12'), ...core('c31_plancha_hombros'),
-      ...sup('c31_pike'), ...inf('estocada_salto', 'c31_est_salto'), ...core('c31_abd_12'),
-      ...sup('c31_oso'), ...inf('c31_patinador'), ...core('mountain_climbers', 'c31_mountain')] },
+    { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 30, r: 10, vueltas: 3, rv: 60 }, items: [
+      ...sup('c31_flex_lenta'), ...inf('c31_pistol'), ...core('c31_hollow'),
+      ...sup('c31_superman'), ...inf('c31_est_atras'), ...core('c31_plancha_hombros'),
+      ...sup('c31_pike'), ...inf('c31_puente'), ...core('c31_elev_piernas'),
+      ...sup('c31_oso'), ...inf('c31_sumo'), ...core('c31_bici')] },
     ...postEmom29(),
     { b: 'tec', t: 'Técnica: ataque y defensa', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 0 }, items: [...it('tec_atdef_manos'), ...it('tec_atdef_piernas')] }, guanteos29(), estirFinal29()];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
 function sembrarClase31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_seed1231') || S.sedes === undefined || !S.plan) return;
-  if (!exById('c31_patinador')) return; sembrarClase31._k = 1;
+  if (!exById('c31_flex_lenta')) return; sembrarClase31._k = 1;
   const c = JSON.parse(JSON.stringify(claseProfe31())), ref = _fdb.doc('plan/p20261231_profe');
   ref.get({ source: 'server' }).then(s => s.exists ? null : S.db.doc('plan/p20261231_profe').set(c)).then(() => { localStorage.setItem('kb_seed1231', 1);
     const sx = sedes().find(x => x.id === c.sede) || sedeAct(); toast('📅 Cargué la clase calisténica del jueves 31 en Próximas clases planificadas · 📍 ' + grupoTxt(sx, (sx.horarios || []).find(x => x.id === c.hor) || horAct())); })
@@ -1941,18 +1940,18 @@ const EX_CODE = [
   { id: 'tec_combo_higado_low', ovv: 101, b: 'tec', p: 'combo', a: 'combohl', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla derecha + recto + cross + recto + low kick', d: 'El combo del round anterior y, sin cortar, recto, cross, recto y low kick. Se cambia a mitad del round.' },
   // clase calisténica del jueves 31/12 (pausados: no entran en las clases que se generan solas)
   { id: 'c31_soga', b: 'cal', p: 'cardio', a: 'rope', nv: 1, on: false, m: ['soga'], n: 'Soga', d: 'Trabajo libre de soga, a ritmo suave.' },
-  { id: 'c31_superman', b: 'fis', p: 'trac', a: 'supermanrow', nv: 2, on: false, m: [], n: 'Superman con tirón (espalda)', d: 'Boca abajo, pecho y piernas despegados del piso: llevar los codos hacia las costillas juntando los omóplatos y volver a estirar los brazos. Más fácil: sin despegar las piernas.' },
-  { id: 'c31_oso', b: 'fis', p: 'emp', a: 'bearcrawl', nv: 2, on: false, m: [], n: 'Caminata de oso', d: 'En cuatro apoyos con las rodillas apenas despegadas del piso: avanzar unos pasos y volver, espalda plana. Más fácil: sin desplazarse, despegando mano y pie contrarios.' },
-  { id: 'c31_tuck', b: 'fis', p: 'pot', a: 'tuck', nv: 3, on: false, m: [], n: 'Saltos con rodillas al pecho', d: 'Saltar llevando las rodillas al pecho y caer suave. Más fácil: sentadilla con salto corto.' },
-  { id: 'c31_plancha_hombros', b: 'core', p: 'core', a: 'planktap', nv: 2, on: false, m: [], n: 'Plancha tocando hombros', d: 'En plancha alta, tocar el hombro contrario alternando manos, sin mover la cadera. Más fácil: pies más separados.' },
-  { id: 'c31_aplauso', b: 'fis', p: 'emp', a: 'clap', nv: 3, on: false, m: [], n: 'Flexiones con aplauso', d: 'Bajar controlado y empujar explosivo para aplaudir en el aire. Más fácil: explosivas con rodillas apoyadas.' },
-  { id: 'c31_sent_12', b: 'fis', p: 'inf', a: 'squatpunch', nv: 2, on: false, m: [], n: 'Sentadilla + jab y cross', d: 'Sentadilla completa y, al subir explosivo, jab y cross girando la cadera; volver a guardia y repetir. Más fácil: bajar menos.' },
-  { id: 'c31_abd_12', b: 'core', p: 'core', a: 'situppunch', nv: 2, on: false, m: [], n: 'Abdominales con jab y cross', d: 'Boca arriba, pies apoyados: subir completo, tirar jab y cross arriba y bajar controlado. Más fácil: subir con ayuda de los brazos.' },
-  { id: 'c31_patinador', b: 'fis', p: 'pot', a: 'skater', nv: 2, on: false, m: [], n: 'Saltos laterales a una pierna (patinador)', d: 'Saltar de costado de una pierna a la otra, cayendo suave y frenando un instante antes de volver. Más fácil: paso lateral sin salto.' },
-  { id: 'c31_vups', b: 'core', p: 'core', a: 'vups', nv: 3, on: false, m: [], n: 'V-ups', d: 'Boca arriba: subir a la vez piernas y torso estirados hasta tocarse los pies. Más fácil: con rodillas flexionadas.' },
-  { id: 'c31_pike', b: 'fis', p: 'emp', a: 'pike', nv: 2, on: false, m: [], n: 'Flexiones pike (hombros)', d: 'Cadera bien alta, cuerpo en V invertida: bajar la cabeza hacia el piso doblando los codos y empujar. Más fácil: recorrido más corto.' },
-  { id: 'c31_mountain', b: 'core', p: 'core', a: 'mountain', nv: 2, on: false, m: [], n: 'Mountain climbers', d: 'En plancha alta, llevar las rodillas al pecho alternando rápido, sin subir la cadera.' },
-  { id: 'c31_est_salto', b: 'fis', p: 'pot', a: 'jlunge', nv: 3, on: false, m: [], n: 'Estocadas con salto', d: 'Desde la estocada, saltar y cambiar de pierna en el aire; caer suave. Más fácil: alternar sin salto.' },
+  { id: 'c31_flex_lenta', b: 'fis', p: 'emp', a: 'slowpush', nv: 2, on: false, m: [], n: 'Flexiones lentas con pausa', d: 'Bajar en 3 segundos, pausa de 1 segundo cerca del piso y subir controlado, cuerpo recto. Más fácil: con rodillas apoyadas.' },
+  { id: 'c31_pistol', b: 'fis', p: 'inf', a: 'pistol', nv: 3, on: false, m: [], n: 'Sentadilla a una pierna', d: 'Bajar lento en una pierna con la otra estirada adelante; cambiar de pierna a mitad. Más fácil: apoyar el talón de adelante o bajar menos.' },
+  { id: 'c31_hollow', b: 'core', p: 'core', a: 'hollowp', nv: 2, on: false, m: [], n: 'Hollow sostenido', d: 'Boca arriba, hombros y piernas despegados y lumbar pegada al piso: sostener respirando. Más fácil: rodillas flexionadas.' },
+  { id: 'c31_superman', b: 'fis', p: 'trac', a: 'supermanrow', nv: 2, on: false, m: [], n: 'Superman con tirón (espalda)', d: 'Boca abajo, pecho y piernas despegados: llevar los codos hacia las costillas, sostener 2 segundos juntando los omóplatos y volver lento. Más fácil: sin despegar las piernas.' },
+  { id: 'c31_est_atras', b: 'fis', p: 'inf', a: 'lunge', nv: 2, on: false, m: [], n: 'Estocada atrás con pausa', d: 'Paso atrás, bajar en 3 segundos, pausa de 2 segundos sin apoyar la rodilla y subir; alternar piernas. Más fácil: bajar menos.' },
+  { id: 'c31_plancha_hombros', b: 'core', p: 'core', a: 'planktap', nv: 2, on: false, m: [], n: 'Plancha tocando hombros', d: 'En plancha alta, tocar lento el hombro contrario alternando manos, sin mover la cadera. Más fácil: pies más separados.' },
+  { id: 'c31_pike', b: 'fis', p: 'emp', a: 'slowpike', nv: 2, on: false, m: [], n: 'Flexiones pike lentas (hombros)', d: 'Cadera bien alta, cuerpo en V invertida: bajar la cabeza hacia el piso en 3 segundos y empujar controlado. Más fácil: recorrido más corto.' },
+  { id: 'c31_puente', b: 'fis', p: 'inf', a: 'bridge1', nv: 2, on: false, m: [], n: 'Puente de glúteo a una pierna', d: 'Boca arriba, un pie apoyado y la otra pierna estirada: subir la cadera, sostener 2 segundos arriba y bajar lento; cambiar de pierna a mitad. Más fácil: con los dos pies.' },
+  { id: 'c31_elev_piernas', b: 'core', p: 'core', a: 'legraise', nv: 2, on: false, m: [], n: 'Elevación de piernas lenta', d: 'Boca arriba, lumbar pegada al piso: subir las piernas estiradas y bajarlas en 3 segundos sin apoyar los talones. Más fácil: rodillas flexionadas.' },
+  { id: 'c31_oso', b: 'fis', p: 'emp', a: 'bearcrawl', nv: 2, on: false, m: [], n: 'Caminata de oso lenta', d: 'En cuatro apoyos con las rodillas apenas despegadas del piso: avanzar unos pasos y volver, despacio y con la espalda plana. Más fácil: sin desplazarse, despegando mano y pie contrarios.' },
+  { id: 'c31_sumo', b: 'fis', p: 'inf', a: 'sumo', nv: 2, on: false, m: [], n: 'Sentadilla sumo lenta con pausa', d: 'Pies bien abiertos y puntas hacia afuera: bajar en 3 segundos, sostener 2 segundos abajo y subir sin estirar del todo las rodillas. Más fácil: bajar menos.' },
+  { id: 'c31_bici', b: 'core', p: 'core', a: 'bicycle', nv: 2, on: false, m: [], n: 'Bicicleta lenta', d: 'Boca arriba: codo a la rodilla contraria, sostener 1 segundo de cada lado, sin tirar del cuello. Más fácil: apoyar un pie.' },
 ];
 // ejercicios sacados desde el código (quedó una sola soga)
 const BORR_CODE = ['soga_trote', 'soga_boxer', 'soga_cruzada', 'soga_lateral', 'soga_rodillas', 'soga_unpie', 'soga_rapida', 'esc_lateral', 'esc_icky', 'esc_unpie', 'esc_inout', 'esc_carioca', 'escalera_sprint', 'escalera_saltos_lat', 'esc_fis', 'dif_venda'];
