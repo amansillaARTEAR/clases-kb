@@ -248,7 +248,7 @@ const PO = {
  DFU:"16,88 22,86 40,58 14,80 8,88 15,80 9,88 54,38 66,20 54,38 66,20",
  DFD:"16,88 22,86 46,80 14,80 8,88 15,80 9,88 66,78 86,76 66,78 86,76",
  BRGD:"14,88 22,88 46,90 30,92 38,94 31,92 39,94 60,74 70,94 60,74 70,94",
- BRGU:"14,88 23,87 46,72 30,92 38,94 31,92 39,94 62,68 70,94 62,68 70,94",
+ SKLM:"50,14 50,24 50,54 42,36 48,44 58,36 52,44 46,74 46,94 54,74 54,94", SKL1:"40,38 43,47 52,70 34,56 44,62 50,57 46,63 34,77 36,94 58,87 78,92", SKL2:"60,38 57,47 48,70 50,57 54,63 66,56 56,62 42,87 22,92 66,77 64,94", HIU1:"18,86 27,88 54,88 34,92 46,94 35,92 47,94 56,69 55,50 57,69 56,50", HIU2:"18,86 27,88 49,74 34,92 46,94 35,92 47,94 49,55 48,36 50,55 49,36", LPL:"76,70 68,72 38,82 79,83 90,94 80,83 91,94 23,88 8,94 23,88 8,94", LPL2:"76,71 68,73 38,83 79,83.5 90,94 80,83.5 91,94 23,88.5 8,94 23,88.5 8,94", FRD:"30,52 38,57 66,66 47,76 41,94 48,77 43,94 48,75 62,94 49,76 64,94", FRU:"22,63 31,63 60,48 45,76 41,94 46,77 43,94 46,74 68,70 47,75 70,72", VLD:"19,84 28,87 54,88 32,77 36,67 33,77 37,67 56,69 58,50 57,69 59,50", VLU:"34,61 39,69 54,88 48,62 57,54 49,62 58,54 56,69 58,50 57,69 59,50", SQD:"51,45 48,54 38,82 58,57 68,59 59,59 69,61 60,71 50,94 61,72 51,94", COS1:"36,38 37,48 40,76 45,54 54,56 46,56 55,58 24,72 30,94 60,85 82,93", COS2:"68,38 67,48 64,76 59,54 50,56 58,56 49,58 44,85 22,93 80,72 74,94", RNU:"55,32 55,42 55,70 61,55 56,46 62,55 57,46 56,93 36,94 57,93 37,94", RND:"25,42 29,51 44,75 40,60 33,53 41,60 34,53 56,93 36,94 57,93 37,94", BRGU:"14,88 23,87 46,72 30,92 38,94 31,92 39,94 62,68 70,94 62,68 70,94",
  PSB:"58,36 55,45 42,68 64,46 74,48 64,48 74,50 58,72 52,94 62,66 84,64",
  PST:"50,14 50,24 50,54 58,36 68,36 58,38 68,38 49,74 48,94 60,70 76,72",
  PKU:"72,84 68,78 48,52 74,86 78,94 75,86 79,94 34,74 22,94 34,74 22,94",
@@ -506,7 +506,7 @@ const ANIM = {
  ohsquat:A('OVH OHB',.8), revcrunch:A('RC1 RC2',.6), triceps:A('TRI TRI',1.5), squatpunch:A('SQB SQT JAB CRO',.35), hoparm:A('ARMH ARMH',.2,['hulaarm']), legswing:A('LS1 LS2',.6),
  teepcross:A('GU TEP GU CRO GU',.38), jabteepkick:A('GU JAB GU TEP GU KIK GU',.36), teepkick:A('GU TEP GU KIK GU',.38), punchknee:A('GU JAB CRO KNE GU',.36), kneeelbow:A('CLN KNE CLN ELB GU',.38),
  kickcross:A('GU KIK GU CRO GU',.38), c1232:A('GU JAB CRO HOK CRO GU',.28), c112:A('GU JAB GU JAB CRO GU',.26), straights:A('JAB CRO',.18), jabbody:A('GU BJ GU JAB GU',.32), lungehold:A('LUB LUB',1.5),
- dragon:A('DFU DFD',1), bridge:A('BRGD BRGU',.8), snatch:A('DLB DLT OVH DLT',.4), slam:A('OVH SQH',.45), pistol:A('PST PSB',.9), pike:A('PKU PKD',.7), sideplank:A('SPL SPL2',1.1),
+ dragon:A('DFU DFD',1), bridge:A('BRGD BRGU',.8), longplank:A('LPL LPL2',1.2), frogstand:A('FRD FRU FRU FRU',1), vuplegs:A('VLD VLU',1), deepsquat:A('SQT SQD',.8), cossack:A('SMT COS1 SMT COS2',.9), slowskater:A('SKLM SKL1 SKL1 SKLM SKL2 SKL2',.8), hipthrustup:A('HIU1 HIU2',.7), revnordic:A('RNU RND',1.4), slowpush:A('PUU PUD PUD',1), diamondhold:A('DIAD DIAD',1), snatch:A('DLB DLT OVH DLT',.4), slam:A('OVH SQH',.45), pistol:A('PST PSB',.9), pike:A('PKU PKD',.7), sideplank:A('SPL SPL2',1.1),
  bandrow:A('BR1 BR2',.65,['b_a:95:46']), bandpull:A('PA1 PA2',.6,['b_hands']), bandface:A('FP1 FP2',.6,['b_a:95:20']), bandpush:A('PUU PUD',.6,['b_back']), bandpress:A('BP1 BP2',.6,['b_feet']), bandsquat:A('BP1 BS2',.7,['b_feet']), banddl:A('DLB DLT',.7,['b_feet']), bandwalk:A('LW1 LW2 LW3 LW2',.4,['b_knees']), bandpallof:A('PP1 PP2',.8,['b_a:3:40']), bandchop:A('WB1 WB2',.6,['b_a:3:6']), bandshadow:A('GU JAB GU CRO GU',.3,['b_a:3:40']),
  bagmix:A('GU JAB GU CRO GU PUU PUD PUU GU JAB GU CRO GU SUD SUU SUD GU JAB GU CRO GU SQT SQB SQT',.3,['bolsa']), wallhs:A('HS1 HS2',1,['pared']), skiband:A('SE1 SEM SE2 SEM',.4,['b_a:96:-10']), atdefm:A('GU JAB CRO JAB CRO GU BOB GU SLIP GU BOB GU',.3,['rival']), sparhands:A('GU JAB GU BOB GU CRO GU SLIP GU',.32,['rival']), jucrk:A('GU JAB GU UPC GU CRO GU KNE GU',.32), jucrkb:A('GU JAB GU UPC GU CRO GU KB1 KB2 GU',.3), escback:A('QF1 QF2 QF1 QF2 LT1 LT2 LT3 LT2',.2,['escalera']), escpunch:A('QF1 QF2 QF1 QF2 GU JAB GU CRO GU',.2,['escalera']),
  comboh:A('GU JAB GU JAB CRO UPC HOK GU KNE GU',.34), combohl:A('GU JAB GU JAB CRO UPC HOK GU KNE GU JAB CRO JAB GU KIKL GU',.34),
@@ -868,6 +868,29 @@ function sembrarClase29() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.ba
   ref.get({ source: 'server' }).then(s => s.exists ? null : S.db.doc('plan/p20261229_profe').set(c)).then(() => { localStorage.setItem('kb_seed1229b', 1);
     toast('📅 Cargué la clase de hoy (martes 29) en Próximas clases planificadas · 📍 ' + grupoTxt(sedes().find(x => x.id === c.sede) || sedeAct(), ((sedes().find(x => x.id === c.sede) || {}).horarios || []).find(x => x.id === c.hor) || horAct())); })
     .catch(e => { console.error(e); toast('No pude cargar la clase de hoy: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
+// clase calisténica del jueves 31/12 (se carga una sola vez como clase planificada): físico 4 x 3 sin materiales
+function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), sd = enJue ? sedeAct() : sedes()[0], h = enJue ? horAct() : (sd.horarios || []).find(x => (x.dias || [2, 4]).includes(4)) || (sd.horarios || [])[0] || { id: horAct().id, hora: '20:00' };
+  const [hh, mi] = (h.hora || '20:00').split(':').map(Number), f = new Date(2026, 11, 31, hh || 20, mi || 0);
+  const it = (ids, extra = {}) => { const id = [].concat(ids).find(exById), e = exById(id); return e ? [{ id, b: e.b, f: null, rounds: 1, ...extra }] : []; };
+  const pc = (ids, gr, fk) => { const id = ids.find(x => exById(x) && !(exById(x).m || []).length); return id ? [{ id, b: exById(id).b, f: fk, rounds: 1, gr }] : []; };
+  const sup = (...ids) => pc(ids, 'Tren superior', 'sup'), inf = (...ids) => pc(ids, 'Tren inferior', 'inf'), core = (...ids) => pc(ids, 'Core', null);
+  const B = [
+    { b: 'cal', t: 'Movimiento articular', k: 'cont', cfg: { each: 30 }, items: ['art_cuello', 'art_hombros', 'art_brazos', 'art_munecas', 'art_cintura', 'art_cadera', 'art_rod_pecho', 'art_rod_hombro', 'art_elev_piernas', 'art_rodillas', 'art_tobillos'].flatMap(x => it(x)) },
+    { b: 'cal', t: 'Soga', k: 'cont', f: 'soga', cfg: { each: 300 }, items: it(['soga_basico', 'c31_soga']) },
+    { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 30, r: 10, vueltas: 3, rv: 60 }, items: [
+      ...sup('c31_flex_lenta'), ...sup('c31_frog'), ...sup('c31_diamante'), ...sup('c31_oso'),
+      ...inf('c31_sent_prof'), ...inf('c31_cosaca'), ...inf('c31_nordico'), ...inf('c31_skater'),
+      ...core('c31_cadera'), ...core('c31_plancha_larga'), ...core('c31_bici'), ...core('c31_vup_piernas')] },
+    ...postEmom29(),
+    { b: 'tec', t: 'Técnica: ataque y defensa', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 0 }, items: [...it('tec_atdef_manos'), ...it('tec_atdef_piernas')] }, guanteos29(), estirFinal29()];
+  B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
+  return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
+function sembrarClase31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_seed1231') || S.sedes === undefined || !S.plan) return;
+  if (!exById('c31_flex_lenta')) return; sembrarClase31._k = 1;
+  const c = JSON.parse(JSON.stringify(claseProfe31())), ref = _fdb.doc('plan/p20261231_profe');
+  ref.get({ source: 'server' }).then(s => s.exists ? null : S.db.doc('plan/p20261231_profe').set(c)).then(() => { localStorage.setItem('kb_seed1231', 1);
+    const sx = sedes().find(x => x.id === c.sede) || sedeAct(); toast('📅 Cargué la clase calisténica del jueves 31 en Próximas clases planificadas · 📍 ' + grupoTxt(sx, (sx.horarios || []).find(x => x.id === c.hor) || horAct())); })
+    .catch(e => { console.error(e); toast('No pude cargar la clase del jueves 31: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
 function bloques10x10() { return D10G.map(([g, , t], k) => ({ b: g === 'core' ? 'core' : 'fis', t: '⏱ 10 x 10 · ' + t, k: 'circ', f: 'd10', g, cfg: { w: 10, r: 10, vueltas: 5, rv: 10, ...(k ? { pa: 30 } : {}) }, items: d10Items(g, 2) })); }
 // estiramientos ordenados por zona del cuerpo, de la cabeza a los pies
 const ZCUERPO = [/cuello|cabeza/, /hombro|tricep|brazo|antebrazo|muneca|pecho|dorsal/, /espalda|columna|torsion|cobra|abdomin|nino/, /lumbar|cadera|gluteo|mariposa|aductor/, /abertura|isquio|cuadricep|pierna/, /pantorrilla|tobillo|gemelo/];
@@ -1776,6 +1799,7 @@ function render() {
   if (!sembrarClase22._k) sembrarClase22();
   if (!sembrarClase29._k) sembrarClase29();
   if (!sumarGuanteo29._k) sumarGuanteo29();
+  if (!sembrarClase31._k) sembrarClase31();
   $('#main').innerHTML = { clase: vClase, timer: vTimer, hist: () => igPendHtml() + vHist(), banco: vBanco, mat: vMat, alum: vAlum }[S.tab]();
   hookAnims($('#main'));
 }
@@ -1873,6 +1897,20 @@ const EX_CODE = [
   { id: 'gto_disco', ovv: 100, b: 'fis', p: 'trac', a: 'snatch', nv: 2, on: true, m: ['discos'], n: 'Ground to overhead con disco', d: 'Disco en el piso entre los pies: levantarlo con la espalda recta y llevarlo en un solo movimiento hasta arriba de la cabeza, brazos estirados. Volver a apoyarlo en el piso.' },
   { id: 'tec_combo_higado', ovv: 101, b: 'tec', p: 'combo', a: 'comboh', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla derecha', d: 'Combo completo volviendo a guardia. Se cambia a mitad del round.' },
   { id: 'tec_combo_higado_low', ovv: 101, b: 'tec', p: 'combo', a: 'combohl', nv: 2, on: true, m: [], n: 'Técnica: jab + recto + cross + upper + gancho al hígado + rodilla derecha + recto + cross + recto + low kick', d: 'El combo del round anterior y, sin cortar, recto, cross, recto y low kick. Se cambia a mitad del round.' },
+  // clase calisténica del jueves 31/12 (pausados: no entran en las clases que se generan solas)
+  { id: 'c31_soga', b: 'cal', p: 'cardio', a: 'rope', nv: 1, on: false, m: ['soga'], n: 'Soga', d: 'Trabajo libre de soga, a ritmo suave.' },
+  { id: 'c31_flex_lenta', b: 'fis', p: 'emp', a: 'slowpush', nv: 2, on: false, m: [], n: 'Flexiones lentas con pausa', d: 'Bajar en 3 segundos, pausa de 1 segundo cerca del piso y subir controlado, cuerpo recto. Más fácil: con rodillas apoyadas.' },
+  { id: 'c31_sent_prof', b: 'fis', p: 'inf', a: 'deepsquat', nv: 2, on: false, m: [], n: 'Sentadilla profunda', d: 'Bajar lo más abajo posible con los talones apoyados y el pecho arriba, y subir, a ritmo normal y parejo. Más fácil: bajar menos.' },
+  { id: 'c31_cadera', b: 'core', p: 'core', a: 'hipthrustup', nv: 2, on: false, m: [], n: 'Elevación de cadera con impulso', d: 'Boca arriba, piernas hacia el techo y manos apoyadas al costado: impulsar la cadera hacia arriba despegando la cola del piso y bajar controlado. Más fácil: rodillas flexionadas.', z: ['lumbar'] },
+  { id: 'c31_frog', b: 'fis', p: 'emp', a: 'frogstand', nv: 3, on: false, m: [], n: 'Frog stand (equilibrio sobre las manos)', d: 'En cuclillas, manos en el piso al ancho de hombros y rodillas apoyadas en los codos: llevar el peso hacia adelante, despegar los pies y sostener mirando al piso. Más fácil: dejar la punta de un pie apoyada.', z: ['munecas', 'hombros'] },
+  { id: 'c31_cosaca', b: 'fis', p: 'inf', a: 'cossack', nv: 2, on: false, m: [], n: 'Sentadilla cosaca lenta', d: 'Piernas bien abiertas: bajar en 3 segundos hacia un lado con la otra pierna estirada, talón apoyado y pecho arriba; subir y alternar. Más fácil: bajar menos.' },
+  { id: 'c31_plancha_larga', b: 'core', p: 'core', a: 'longplank', nv: 2, on: false, m: [], n: 'Plancha larga (brazos estirados)', d: 'En plancha alta con los brazos estirados y las manos lo más adelante posible de los hombros: sostener con abdomen y glúteos firmes, sin hundir la cadera. Más fácil: manos más cerca de los hombros.', z: ['munecas', 'hombros'] },
+  { id: 'c31_diamante', b: 'fis', p: 'emp', a: 'diamondhold', nv: 3, on: false, m: [], n: 'Flexión diamante sostenida abajo', d: 'Manos juntas en forma de diamante debajo del pecho y codos cerca del cuerpo: bajar hasta quedar cerca del piso y mantener la posición, sin subir, los 30 segundos. Más fácil: con rodillas apoyadas.', z: ['munecas', 'hombros'] },
+  { id: 'c31_nordico', b: 'fis', p: 'inf', a: 'revnordic', nv: 2, on: false, m: [], n: 'Nórdico inverso (arrodillado)', d: 'Arrodillado, cuerpo recto de rodillas a hombros: inclinarse despacio hacia atrás sin quebrar la cadera y volver a la posición inicial. Más fácil: inclinarse menos.', z: ['rodillas'] },
+  { id: 'c31_bici', b: 'core', p: 'core', a: 'bicycle', nv: 2, on: false, m: [], n: 'Bicicleta lenta', d: 'Boca arriba: codo a la rodilla contraria, sostener 1 segundo de cada lado, sin tirar del cuello. Más fácil: apoyar un pie.' },
+  { id: 'c31_oso', b: 'fis', p: 'emp', a: 'bearcrawl', nv: 2, on: false, m: [], n: 'Oso en el lugar', d: 'En cuatro apoyos con las rodillas apenas despegadas del piso y la espalda plana: despegar lento mano y pie contrarios, sostener 1 segundo y alternar, sin avanzar. Más fácil: sostener sin despegar.' },
+  { id: 'c31_skater', b: 'fis', p: 'inf', a: 'slowskater', nv: 2, on: false, m: [], n: 'Skater lento alternando piernas', d: 'Paso al costado y bajar despacio, lo más bajo posible, sobre esa pierna, con la otra cruzada por atrás: volver al centro y alternar, sin saltar. Más fácil: bajar menos.', z: ['rodillas'] },
+  { id: 'c31_vup_piernas', b: 'core', p: 'core', a: 'vuplegs', nv: 2, on: false, m: [], n: 'V-ups con piernas levantadas', d: 'Boca arriba, piernas estiradas y levantadas todo el tiempo: subir lento el pecho hasta tocarse los pies y bajar controlado. Más fácil: rodillas un poco flexionadas.' },
 ];
 // ejercicios sacados desde el código (quedó una sola soga)
 const BORR_CODE = ['soga_trote', 'soga_boxer', 'soga_cruzada', 'soga_lateral', 'soga_rodillas', 'soga_unpie', 'soga_rapida', 'esc_lateral', 'esc_icky', 'esc_unpie', 'esc_inout', 'esc_carioca', 'escalera_sprint', 'escalera_saltos_lat', 'esc_fis', 'dif_venda'];
