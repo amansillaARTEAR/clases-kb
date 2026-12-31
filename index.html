@@ -919,7 +919,7 @@ function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), s
   const B = [
     { b: 'cal', t: 'Movimiento articular', k: 'cont', cfg: { each: 30 }, items: ['art_cuello', 'art_hombros', 'art_brazos', 'art_munecas', 'art_cintura', 'art_cadera', 'art_rod_pecho', 'art_rod_hombro', 'art_elev_piernas', 'art_rodillas', 'art_tobillos'].flatMap(x => it(x)) },
     { b: 'cal', t: 'Soga', k: 'cont', f: 'soga', cfg: { each: 300 }, items: it(['soga_basico', 'c31_soga']) },
-    { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 30, r: 10, vueltas: 3, rv: 60 }, items: [
+    { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 20, r: 10, vueltas: 3, rv: 60 }, items: [
       ...sup('c31_flex_lenta'), ...sup('c31_frog'), ...sup('c31_diamante'), ...sup('c31_oso'),
       ...inf('c31_sent_prof'), ...inf('c31_cosaca'), ...inf('c31_nordico'), ...inf('c31_skater'),
       ...core('c31_cadera'), ...core('c31_plancha_larga'), ...core('c31_bici'), ...core('c31_vup_piernas')] },
@@ -927,13 +927,14 @@ function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), s
     tecnica31(), guanteos29(), estirFinal29()];
   B.forEach(bl => bl.min = Math.round(durBloque(bl) / 60));
   return { sede: sd.id, hor: h.id, fecha: f.toISOString(), semana: semanaAct(), carga: 'normal', formato: '', manual: 1, dur: durTotal(B), bloques: B }; }
-// cambia solo la técnica en la clase del jueves 31 ya cargada, sin tocar los demás bloques (una sola vez, y solo si sigue siendo la original)
-function ajustarTec31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_tec1231') || !S.plan || S.edPlan || !exById('c31_combo')) return;
-  const p = S.plan.find(x => /^p20261231_(.*_)?profe$/.test(x._id)); if (!p) return; ajustarTec31._k = 1;
-  _fdb.doc('plan/' + p._id).get({ source: 'server' }).then(s => { if (!s.exists) return; const B = _dec(s.data()).bloques || [], i = B.findIndex(b => (b.items || []).some(x => /^tec_atdef_/.test(x.id))); if (i < 0) return;
-    const t = tecnica31(); t.min = Math.round(durBloque(t) / 60); B[i] = t;
-    return S.db.doc('plan/' + p._id).update({ bloques: JSON.parse(JSON.stringify(B)), dur: durTotal(B) }).then(() => toast('🥊 Actualicé la técnica de la clase del jueves 31. Volvé a abrirla desde Próximas clases planificadas.')); })
-    .then(() => localStorage.setItem('kb_tec1231', 1)).catch(e => { console.error(e); toast('No pude actualizar la clase del jueves 31: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
+// cambia la técnica y el tiempo del físico (de 30" a 20") en la clase del jueves 31 ya cargada, sin tocar lo demás (una sola vez, y solo si siguen siendo los originales)
+function ajustarClase31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_ajuste1231') || !S.plan || S.edPlan || !exById('c31_combo')) return;
+  const p = S.plan.find(x => /^p20261231_(.*_)?profe$/.test(x._id)); if (!p) return; ajustarClase31._k = 1;
+  _fdb.doc('plan/' + p._id).get({ source: 'server' }).then(s => { if (!s.exists) return; const B = _dec(s.data()).bloques || [], i = B.findIndex(b => (b.items || []).some(x => /^tec_atdef_/.test(x.id))), fis = B.find(b => b.g === 'cal43' && b.cfg?.w === 30); if (i < 0 && !fis) return;
+    if (i >= 0) { B[i] = tecnica31(); B[i].min = Math.round(durBloque(B[i]) / 60); }
+    if (fis) { fis.cfg = { ...fis.cfg, w: 20 }; fis.min = Math.round(durBloque(fis) / 60); }
+    return S.db.doc('plan/' + p._id).update({ bloques: JSON.parse(JSON.stringify(B)), dur: durTotal(B) }).then(() => toast('🔄 Actualicé la clase del jueves 31 con los últimos cambios. Volvé a abrirla desde Próximas clases planificadas.')); })
+    .then(() => localStorage.setItem('kb_ajuste1231', 1)).catch(e => { console.error(e); toast('No pude actualizar la clase del jueves 31: revisá la conexión y volvé a abrir la app.'); }); } catch (e) { console.error(e); } }
 function sembrarClase31() { try { if (!ES_FB || S.priv || !S.db || !S.loaded?.banco || !(S.banco || []).length || new Date() >= new Date(2027, 0, 1) || localStorage.getItem('kb_seed1231') || S.sedes === undefined || !S.plan) return;
   if (!exById('c31_flex_lenta')) return; sembrarClase31._k = 1;
   const c = JSON.parse(JSON.stringify(claseProfe31())), ref = _fdb.doc('plan/p20261231_profe');
@@ -1849,7 +1850,7 @@ function render() {
   if (!sembrarClase29._k) sembrarClase29();
   if (!sumarGuanteo29._k) sumarGuanteo29();
   if (!sembrarClase31._k) sembrarClase31();
-  if (!ajustarTec31._k) ajustarTec31();
+  if (!ajustarClase31._k) ajustarClase31();
   $('#main').innerHTML = { clase: vClase, timer: vTimer, hist: () => igPendHtml() + vHist(), banco: vBanco, mat: vMat, alum: vAlum }[S.tab]();
   hookAnims($('#main'));
 }
@@ -1956,7 +1957,7 @@ const EX_CODE = [
   { id: 'c31_frog', b: 'fis', p: 'emp', a: 'frogstand', nv: 3, on: false, m: [], n: 'Frog stand (equilibrio sobre las manos)', d: 'En cuclillas, manos en el piso al ancho de hombros y rodillas apoyadas en los codos: llevar el peso hacia adelante, despegar los pies y sostener mirando al piso. Más fácil: dejar la punta de un pie apoyada.', z: ['munecas', 'hombros'] },
   { id: 'c31_cosaca', b: 'fis', p: 'inf', a: 'cossack', nv: 2, on: false, m: [], n: 'Sentadilla cosaca lenta', d: 'Piernas bien abiertas: bajar en 3 segundos hacia un lado con la otra pierna estirada, talón apoyado y pecho arriba; subir y alternar. Más fácil: bajar menos.' },
   { id: 'c31_plancha_larga', b: 'core', p: 'core', a: 'longplank', nv: 2, on: false, m: [], n: 'Plancha larga (brazos estirados)', d: 'En plancha alta con los brazos estirados y las manos lo más adelante posible de los hombros: sostener con abdomen y glúteos firmes, sin hundir la cadera. Más fácil: manos más cerca de los hombros.', z: ['munecas', 'hombros'] },
-  { id: 'c31_diamante', b: 'fis', p: 'emp', a: 'diamondhold', nv: 3, on: false, m: [], n: 'Flexión diamante sostenida abajo', d: 'Manos juntas en forma de diamante debajo del pecho y codos cerca del cuerpo: bajar hasta quedar cerca del piso y mantener la posición, sin subir, los 30 segundos. Más fácil: con rodillas apoyadas.', z: ['munecas', 'hombros'] },
+  { id: 'c31_diamante', ovv: 101, b: 'fis', p: 'emp', a: 'diamondhold', nv: 3, on: false, m: [], n: 'Flexión diamante sostenida abajo', d: 'Manos juntas en forma de diamante debajo del pecho y codos cerca del cuerpo: bajar hasta quedar cerca del piso y mantener la posición, sin subir, todo el tiempo de trabajo. Más fácil: con rodillas apoyadas.', z: ['munecas', 'hombros'] },
   { id: 'c31_nordico', b: 'fis', p: 'inf', a: 'revnordic', nv: 2, on: false, m: [], n: 'Nórdico inverso (arrodillado)', d: 'Arrodillado, cuerpo recto de rodillas a hombros: inclinarse despacio hacia atrás sin quebrar la cadera y volver a la posición inicial. Más fácil: inclinarse menos.', z: ['rodillas'] },
   { id: 'c31_bici', b: 'core', p: 'core', a: 'bicycle', nv: 2, on: false, m: [], n: 'Bicicleta lenta', d: 'Boca arriba: codo a la rodilla contraria, sostener 1 segundo de cada lado, sin tirar del cuello. Más fácil: apoyar un pie.' },
   { id: 'c31_oso', b: 'fis', p: 'emp', a: 'bearcrawl', nv: 2, on: false, m: [], n: 'Oso en el lugar', d: 'En cuatro apoyos con las rodillas apenas despegadas del piso y la espalda plana: despegar lento mano y pie contrarios, sostener 1 segundo y alternar, sin avanzar. Más fácil: sostener sin despegar.' },
