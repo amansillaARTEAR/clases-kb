@@ -880,7 +880,7 @@ function claseProfe31() { const enJue = (horAct().dias || [2, 4]).includes(4), s
     { b: 'fis', t: '💪 Calistenia 4 x 3', k: 'circ', g: 'cal43', cfg: { w: 30, r: 10, vueltas: 3, rv: 60 }, items: [
       ...sup('c31_flex_lenta'), ...inf('c31_sent_prof'), ...core('c31_hollow'),
       ...sup('c31_superman'), ...inf('c31_cosaca'), ...core('c31_plancha_hombros'),
-      ...sup('c31_pike'), ...inf('c31_puente'), ...core('c31_elev_piernas'),
+      ...sup('c31_pike'), ...inf('c31_puente'), ...core('c31_lsit'),
       ...sup('c31_oso'), ...inf('c31_sumo'), ...core('c31_bici')] },
     ...postEmom29(),
     { b: 'tec', t: 'Técnica: ataque y defensa', k: 'rounds', f: 'tecsin', cfg: { w: 180, r: 60, pa: 0 }, items: [...it('tec_atdef_manos'), ...it('tec_atdef_piernas')] }, guanteos29(), estirFinal29()];
@@ -1908,7 +1908,7 @@ const EX_CODE = [
   { id: 'c31_plancha_hombros', b: 'core', p: 'core', a: 'planktap', nv: 2, on: false, m: [], n: 'Plancha tocando hombros', d: 'En plancha alta, tocar lento el hombro contrario alternando manos, sin mover la cadera. Más fácil: pies más separados.' },
   { id: 'c31_pike', b: 'fis', p: 'emp', a: 'slowpike', nv: 2, on: false, m: [], n: 'Flexiones pike lentas (hombros)', d: 'Cadera bien alta, cuerpo en V invertida: bajar la cabeza hacia el piso en 3 segundos y empujar controlado. Más fácil: recorrido más corto.' },
   { id: 'c31_puente', b: 'fis', p: 'inf', a: 'bridge1', nv: 2, on: false, m: [], n: 'Puente de glúteo a una pierna', d: 'Boca arriba, un pie apoyado y la otra pierna estirada: subir la cadera, sostener 2 segundos arriba y bajar lento; cambiar de pierna a mitad. Más fácil: con los dos pies.' },
-  { id: 'c31_elev_piernas', b: 'core', p: 'core', a: 'legraise', nv: 2, on: false, m: [], n: 'Elevación de piernas lenta', d: 'Boca arriba, lumbar pegada al piso: subir las piernas estiradas y bajarlas en 3 segundos sin apoyar los talones. Más fácil: rodillas flexionadas.' },
+  { id: 'c31_lsit', b: 'core', p: 'core', a: 'lsitfloor', nv: 3, on: false, iso: true, hp: 0, m: [], n: 'L-sit en el piso', d: 'Sentado, manos apoyadas al lado de la cadera y brazos estirados: empujar el piso, despegar la cola y sostener las piernas estiradas al frente. Más fácil: rodillas al pecho, o un talón apoyado.' },
   { id: 'c31_oso', b: 'fis', p: 'emp', a: 'bearcrawl', nv: 2, on: false, m: [], n: 'Oso en el lugar', d: 'En cuatro apoyos con las rodillas apenas despegadas del piso y la espalda plana: despegar lento mano y pie contrarios, sostener 1 segundo y alternar, sin avanzar. Más fácil: sostener sin despegar.' },
   { id: 'c31_sumo', b: 'fis', p: 'inf', a: 'sumo', nv: 2, on: false, m: [], n: 'Sentadilla sumo lenta con pausa', d: 'Pies bien abiertos y puntas hacia afuera: bajar en 3 segundos, sostener 2 segundos abajo y subir sin estirar del todo las rodillas. Más fácil: bajar menos.' },
   { id: 'c31_bici', b: 'core', p: 'core', a: 'bicycle', nv: 2, on: false, m: [], n: 'Bicicleta lenta', d: 'Boca arriba: codo a la rodilla contraria, sostener 1 segundo de cada lado, sin tirar del cuello. Más fácil: apoyar un pie.' },
